@@ -1,363 +1,151 @@
-# Codex-Auftrag 19: Bündnisse innerhalb einer Welt
+# Auftrag 20: Neue Spielgestaltung und stationierte Bündnisunterstützung
 
-## 0. Ziel und geprüfter Ausgangspunkt
+Stand 30.12.2026 · Auftrag an Codex · noch nicht umgesetzt
 
-Baue eine erste vollständige Bündnisfunktion für Spieler derselben Serverwelt. Spielbarer Ablauf:
+Setze beide Teile dieses Auftrags um. Teil A gestaltet die gesamte bestehende Oberfläche neu. Teil B ergänzt eine spielbare Bündnisfunktion und verwendet dieselbe Gestaltung. Trenne beide Teile in prüfbare Änderungen. Ein neues Farbschema allein oder eine neu gestaltete Unterstützungsseite erfüllt Teil A nicht.
 
-Bündnis aus einer eigenen Stadt gründen → anderen Kommandanten einladen → Einladung ausdrücklich annehmen → miteinander im internen Bündnischat sprechen → Mitgliedsstadt auswählen → über die bestehende Logistik Ressourcen liefern.
+Geprüfter Ausgangspunkt: [main ea54123](https://github.com/bavxhack/War2glory/tree/ea54123d133c0f2f1d275f3134d5985cb4b71bed). Lokale Bündnisse, Bilder und die überarbeitete Bündnisübersicht sind integriert. Welt 5, Spieler 18. [Voriger Auftrag 19](https://github.com/bavxhack/War2glory/blob/ea54123d133c0f2f1d275f3134d5985cb4b71bed/CODEX_PROMPT.md). Der Planungschat hat den Quellstand und vorhandene Screenshots geprüft, keine neuen Laufzeittests durchgeführt.
 
-Dazu gehören eine klare Rollenverwaltung, Beitritt/Austritt, Führungsübergabe, öffentliche Erkennbarkeit und sichere dauerhafte Speicherung.
+Lies AGENTS.md, README.md, docs/PROJECT.md, docs/WEBSOCKET.md, docs/FEDERATION.md, docs/UX_REFACTOR_18A_VALIDATION.md sowie die Prüfbelege zu Bündnissen, Bildern und Übersicht. Verifiziere den aktuellen Checkout vor Änderungen. Erhalte neuere Arbeit. Alle folgenden neuen Regeln sind Projektentscheidungen für den Prototyp, keine historischen Originalwerte.
 
-Ausgangspunkt der Planung ist main cf360426ebf9b38060dcab74faac0b5b2c12e287. Zwischenauftrag 18a wurde dort mit PR #25 integriert; README und UX_REFACTOR_18A_VALIDATION.md dokumentieren die neue Bedienung. Aktuell Spielerschema 18, Weltschema 4. Der Planungschat hat Dateien gelesen, keine Tests erneut ausgeführt.
+## A. Art Direction: eine bespielbare Kommandantur
 
-Lies AGENTS.md, README.md, docs/PROJECT.md, docs/WEBSOCKET.md, docs/FEDERATION.md und docs/UX_REFACTOR_18A_VALIDATION.md. Prüfe den tatsächlichen Arbeitsstand und erhalte zwischenzeitliche Änderungen. Der bisherige Auftrag 18a bleibt im [Git-Verlauf](https://github.com/bavxhack/War2glory/blob/cf360426ebf9b38060dcab74faac0b5b2c12e287/CODEX_PROMPT.md) erhalten.
+### A1. Ausgangslage am echten Spiel prüfen
 
-Alle neuen Zahlen und Regeln unten sind eigene vorläufige Projektentscheidungen, keine belegten War2Glory-Originalwerte.
+Starte das aktuelle Spiel mit isolierten Testdaten. Vergleiche die aktuellen Ansichten mit docs/screenshots/task18a/desktop-city.png, task18a/mobile-city.png und alliance-modern/overview-1440.png unter docs/screenshots. Die älteren Bilder zeigen konkrete Probleme, aber keinen garantierten aktuellen Zustand:
 
-## 1. Umfang und Grenzen
+- Links acht fast gleich gewichtete grüne Kästen, darüber das funktionslose Label „Navigation“. Orthogonal dazu vier weitere gerahmte Ressourcenblöcke.
+- Die Stadt wiederholt den Ortsnamen, eine große Einführungsbox verdrängt Gebäude. Kleine Bilder stehen über langen Kosten- und Bonusabsätzen. Nullboni beanspruchen Platz wie echte Vorteile.
+- Auf dem schmalen Stadtbild verschwindet ein Teil der Ausbauaktion hinter der Meldungs-/Navigationszone. Das ist am aktuellen Stand zu reproduzieren und zu beheben.
+- Das Bündnis hat schon eine bessere Gliederung, aber viele Rahmen innerhalb weiterer Rahmen. Stadt, Bündnis und Spielrahmen wirken noch nicht aus einem Guss.
 
-Jetzt umsetzen:
-- Bündnis gründen mit Namen, Kürzel und Beschreibung.
-- Verzeichnis und öffentliche Bündnisprofile.
-- Einladungen, ausdrückliche Annahme/Ablehnung und Widerruf.
-- Genau eine Bündnismitgliedschaft je Kommandant.
-- Anführer, Offizier und Mitglied mit geprüften Rechten.
-- Führungsübergabe, Austritt, Ausschluss und Auflösung.
-- Interner persistenter Chat und eine angeheftete interne Mitteilung.
-- Begrenztes internes Verwaltungsprotokoll.
-- Bündniskürzel an Städten und Mitgliedern.
-- Direkter Einstieg in bestehende Ressourcenlieferungen und private Nachrichten.
-- WebSocket-Updates, JSON-Persistenz, Migration und Tests.
+Erstelle vor dem Umbau Vergleichsbilder derselben Spielstände. Setze zuerst eine durchgängige Referenzansicht der Stadt auf Desktop und Mobil um, prüfe sie visuell und übertrage die Regeln anschließend auf alle Bereiche. Nicht nach dem ersten Entwurf anhalten.
 
-Für spätere Aufträge vormerken:
-- Fremde stationierte Unterstützungstruppen, Rückruf und deren Versorgung.
-- Gemeinsame Angriffe, PvP, Diplomatie/Kriegserklärungen.
-- Bündniskasse, automatische Abgaben, Markt/Tauschhandel.
-- Bündnisforschung, gemeinsame Lager, Produktions-/Kampfboni.
-- Automatisch geteilte Aufklärung oder Einblick in private Stadtzustände.
-- Serverübergreifende Bündnisse und Matrix-Anbindung.
+### A2. Verbindliche visuelle Richtung
 
-Bündniszugehörigkeit verändert in diesem Auftrag keine Spielpreise, vorhandenen Punkte, Kampfregeln, Eigentumsrechte oder Truppenbewegungen. Ein bestehender Transport wird durch Beitritt, Austritt oder Auflösung nicht abgebrochen oder umgebucht.
+Die Oberfläche soll an einen sorgfältig gestalteten militärischen Kartentisch erinnern. Gebäudeillustrationen, Stadtplan, Karte, Embleme und Porträts geben dem Spiel seinen Charakter. Die Bedienelemente halten sich zurück. Keine Nachzeichnung fremder Spiele oder Logos.
 
-## 2. Zentrale Regeln und Konfiguration
+- Grundflächen: tiefes, leicht kühles Anthrazit, heller abgestufte Arbeitsflächen, warmes gebrochenes Weiß für Text. Gedämpftes Messing für die zentrale Aktion oder Auswahl, Salbei für positive Werte, Rostrot für Gefahr. Ausgangspalette z. B. #151B1C, #212A2B, #EEE8D9, #D8B675, #99BEA2, #F08B78. Kontrast pro Kombination im echten Layout prüfen; dunkle Schrift auf hellen Aktionsflächen. Die Werte sind ein Entwurfsstart.
+- Ein prägnanter, gut lesbarer, leicht schmaler Überschriftenschnitt und eine ruhige Leseschrift. Tabellarische Ziffern für Mengen, Preise, Zeit und Koordinaten. Lokale Systemschriften oder lokal ausgelieferte, passend lizenzierte Fonts mit Herkunft. Keine externen Fontaufrufe.
+- Eigene konsistente SVG-Symbolfamilie für Holz, Stein, Ähre, Ölfass, Transport, Forschung, Post und Bündnis. Keine Emoji-Mischung oder abstrakten Unicode-Platzhalter für die Ressourcen. Icons unterstützen klare deutsche Bezeichnungen.
+- Gestaltungsraster auf 4/8-px-Basis, abgestufte Typografie, überwiegend gerade Kanten mit kleinen Radien. Gliedere mit Weißraum, Ausrichtung, feinen Linien und Tonwerten. Kein Rahmen um jedes Textelement, keine gleichförmige Wand aus abgerundeten Karten, keine Glasflächen, Neonverläufe oder dekorativen Kennzahlen ohne Funktion.
+- Eigenständige Details sparsam einsetzen: Kartenkoordinaten, dezente Planlinien, ein graviert wirkender Abschnittstitel oder eine Markierung für den aktuellen Auftrag. Keine Texturen unter kleinen Zahlen, kein dauerhaftes Flackern, kein dekoratives „System online“.
+- Benenne eine klare visuelle Rangfolge je Ansicht: Was ist ausgewählt? Was verändert sich gerade? Was kann ich jetzt tun? Primäre, sekundäre und gefährliche Aktionen müssen auch ohne Farbe unterscheidbar sein.
+- UI-Begriffe und deutsche Texte redigieren: kurze Verben, konsistente Einheiten, keine Versionsnamen, Testhinweise oder technischen Formeln im normalen Spielfluss. Präzise Zahlen und auf Wunsch erreichbare Aufschlüsselungen erhalten. Keine unzutreffende Meldung zur Sitzungswiederaufnahme nach erfolgreicher Anmeldung.
 
-Erstelle ein unabhängiges game-core-Modul für Bündnisregeln, Rechte und Zustandsübergänge. Keine WebSocket-/Dateizugriffe im Kern.
+### A3. Stadt als visuelles Zentrum
 
-Eigene vorläufige Standards:
+Die Stadt verdient eine eigene, räumlich zusammenhängende Ansicht. Ein Raster aus acht identischen Artikelkarten mit größeren Bildern reicht nicht.
 
-| Einstellung | Standard | Zulässiger Bereich |
-| --- | --- | --- |
-| ALLIANCE_CREATE_WOOD | 1000 Holz | ganze Zahl 0–1000000 |
-| ALLIANCE_CREATE_STONE | 1000 Stein | ganze Zahl 0–1000000 |
-| ALLIANCE_MAX_MEMBERS | 20 Kommandanten einschließlich Anführer | ganze Zahl 2–100 |
-| ALLIANCE_INVITE_TTL_HOURS | 168 Stunden = 7 × 24 Stunden | ganze Zahl 1–8760 |
+1. Gestalte eine ortsfeste, leicht schräge Stadtansicht mit Gelände, Wegen und klar lesbaren Baugrundstücken. Erhalte die tatsächliche Slot-Zuordnung, die Trennung von zivilem und militärischem Gelände sowie alle Stufenbilder. Grundstücke wechseln nach Ausbau oder Reconnect nicht willkürlich die Position.
+2. Prüfe die vorhandenen Bildatlanten. Wo rechteckige Landschaftsbilder nicht als freigestellte Gebäude funktionieren, setze sie als großformatige, perspektivisch eingebettete Grundstücksansichten in einen durchgehenden, eigens gestalteten Lageplan. Wege, Grundstückskanten, Anschlüsse und gemeinsame Lichtführung sollen den Zusammenhang herstellen. Keine schwebenden Fotos, kein Verzerren von Landschaften, keine ungeklärten Fremdassets. Neue ergänzende Formen als eigene lokale SVG-/CSS-Grafik oder nachweislich nutzbare Assets.
+3. Am Grundstück: Name und Stufe, nächste Kosten und Bauzeit, direkt bedienbarer Ausbau. Beispiel für die Informationsdichte: „Bauernhof · St. 2“, „120 Holz · 90 Stein · 15 Sek.“, „Auf Stufe 3 ausbauen“. Beispielzahlen nie hart codieren. Nur den tatsächlichen Zusatznutzen hervorheben; unveränderte Lagerwerte und +0 % gehören in Details oder entfallen.
+4. Eine laufende Baustelle zeigt Fortschritt und Restzeit statt eines zweiten Startbuttons. Freie Plätze bleiben als Gelände mit „Bauen“ erkennbar. Details und sicherer Abriss unter „Mehr“. Universität und Ausbildung behalten die direkten Einstiege aus 18a. Keine Pflichtauswahl vor dem Ausbau und keine nur bei Hover sichtbaren Aktionen.
+5. Mobile Ansicht eigens entwerfen: kompakte Grundstückszeilen oder Abschnitte mit erkennbarer Illustration und darunter/daneben lesbarer Preiszeile und Aktion. Kein bloß verkleinerter Desktopplan. Bei 390 × 844 mit normalen Namen und eingeblendeter Einführung ist mindestens eine vollständige Gebäudeaktion ohne Scrollen zu sehen. Bei 320 px bleiben alle Aktionen ohne horizontales Dokument-Scrollen erreichbar.
+6. Einführungsziel als knapper, ausblendbarer Hinweis mit direktem Einstieg. Stadtname einmal prominent, Koordinaten und Stadtwechsel unmittelbar daneben. Keine zusätzliche riesige Überschrift mit derselben Information.
 
-Nahrung und Öl kosten bei Gründung jeweils 0. Keine laufenden Bündniskosten. Kein neues Gebäude als Voraussetzung.
+### A4. Spielrahmen und alle anderen Ansichten
 
-Konfiguration wie bisher zentral validieren; .env.example, Compose-Weitergabe und Entwicklungsdokumentation ergänzen. Ungültige Werte vor Spielstandänderungen ablehnen. Regeln bekommen eine nachvollziehbare Version.
+- Desktop: acht vorhandene Bereiche als ruhige beschriftete Navigation, aktive Position mit Markierung statt acht konkurrierender Buttons. Kompakte Rohstoffleiste als zusammengehörige Anzeige mit Beständen, Grenzen, Raten und Details. Deutliche Hungerwarnung mit Lösung. Keine zusätzliche permanente rechte Aktionsspalte.
+- Mobil: Stadtwechsel und kritische Versorgung sichtbar. Bestehende schnelle Hauptwege und „Mehr“ für sämtliche Bereiche. Safe Area und Bildschirmtastatur berücksichtigen. Keine auf dem Inhalt liegende globale Meldungszeile. Fehler am betroffenen Feld, Erfolg konkret und zeitlich begrenzt, kritische Hinweise bis zur Behebung.
+- Weltkarte: isometrische Projektion, Kachelgrößen, Windrose inklusive Halten/Loslassen, Zoomfreiheit und Kamera erhalten. Legende, Feldkarte, Ortsnamen und Bündniszugehörigkeit im neuen Stil. Keine Überdeckung der Windrose durch Feldaktionen.
+- Militär: eigener Kasernen-/Fabrikbereich; Bereitschaft, Ausbildung und auswärtige Truppen unmittelbar vergleichbar. Warteschlangen wie Zeitpläne, keine wiederholten Erklärabsätze.
+- Logistik: Quelle → Ziel, Reisezeiten, Betriebsöl und Fracht vor dem Start in einem nachvollziehbaren Ablauf. Lieferungen, dauerhafte Verlegung und zeitweilige Unterstützung klar unterscheiden. Laufende Bewegungen als filterbare Liste mit Richtung und Ankunft.
+- Generäle: Porträts als Blickfang, Standort und Einsatzstatus zuerst, danach Fähigkeiten und freie Punkte. XP-Kauf und endgültige Zuweisung bleiben getrennt. Bestehende Rollenregeln bewahren.
+- Forschung: Technologien nach Fachgebiet, lesbare Voraussetzungen und Verbindungen, tatsächliche Stufen, Wirkung und Dauer. Direkter Startweg mit automatischer Vorschau; auf schmalen Geräten lineare Gruppen statt unlesbarer Verbindungslinien.
+- Postbox: ruhige listenartige Ordner und gut lesbare Berichte. Ergebnis, echte Verluste und eingelagerte Beute zuerst. Mobile Detailrückkehr erhält Filter und Position.
+- Bündnis: Profil und Emblem führen optisch. Mitglieder als Zeilen, Chat als Gespräch. Vorhandene fünf Bereiche, Bildfunktionen, Rollenrechte und Entwurfsschutz bewahren. Unterstützung an der jeweiligen Mitgliedsstadt und unter Logistik einbetten.
+- Stadtübersicht, Aufgaben, Aktivitäten, Anmeldung, leere Listen, Ladezustände, Sperren, Dialoge und Fehlermeldungen gehören ebenfalls zum Redesign. Belohnungszielstadt bleibt vor Abholung sichtbar.
 
-Mitgliederlimit bei Gründung am Bündnis speichern. Spätere ENV-Änderungen gelten für neu gegründete Bündnisse; bestehende behalten ihr Limit. Neue Gründungspreise gelten für neue Angebote; Preis-/Regeländerung zwischen Vorschau und Start verlangt ein neues bestätigtes Angebot.
+### A5. Technische und visuelle Abnahme
 
-Einladung speichert expiresAt bei Ausstellung. Spätere TTL-Änderung verlängert/verkürzt keine bestehende Einladung.
+Gemeinsame Gestaltungswerte und flexible Komponenten für Navigation, Kosten, Rollen, Mengenfelder, Fortschritt, Listen und Dialoge. Die gewachsenen Regeln in apps/client/style.css nach Bereichen bereinigen. Keine weitere riesige Überschreibungsschicht und kein Frameworkwechsel. Bewahre funktionierende React-Zustände, die bestehenden Vorschauverträge und einen WebSocket pro Client.
 
-Zusätzliche zentral definierte Schutzgrenzen, ebenfalls eigene Prototypwerte:
-- höchstens eine erfolgreiche Bündnisgründung je Kommandant innerhalb von 24 Stunden, auch bei kostenlos konfigurierter Gründung;
-- höchstens 20 offene Einladungen je Bündnis und 10 je Empfänger;
-- höchstens 10 neue Einladungen pro ausstellendem Spieler in einer rollierenden Stunde;
-- höchstens 5 neue Chatnachrichten pro Spieler in einer rollierenden Minute;
-- Chat: letzte 200 Beiträge je aktivem Bündnis;
-- Verwaltungsprotokoll: letzte 100 Ereignisse.
+Lesbarkeit: als Abnahmeziel Kontrast mindestens 4,5:1 für normalen Text und 3:1 für große Schrift bzw. wesentliche UI-Grenzen. Sichtbarer Tastaturfokus, sinnvolle Reihenfolge, Escape und Fokus zurück, Touchziele möglichst 44 × 44 CSS-Pixel. Reduzierte Bewegung respektieren. Wichtige Informationen nie nur durch Farbe.
 
-Deduplizierte Wiederholungen sind keine neuen Aktionen und verbrauchen kein zweites Kontingent. Wechsel von Tabs, Logout oder Serverneustart darf die geltenden Grenzen nicht einfach zurücksetzen. Kleine begrenzte Zeitstempellisten genügen; kein unbegrenztes Ereignisarchiv.
+Prüfe alle acht Bereiche mit realistischen Daten, langen Namen, vollen Lagern, leeren Zuständen, Hunger und laufenden Aufträgen. Desktop 1440 × 900 und 1280 × 800, Tablet 768 × 1024, Mobil 390 × 844 und 320 × 844; zusätzlich 200 % Zoom bzw. transparent dokumentierte Ersatzprüfung. Keine abgeschnittenen Preiszeilen, verdeckten Aktionen, überlappenden Texte oder unerreichbaren Ziele.
 
-## 3. Identität, Gründung und öffentliche Daten
+Erstelle echte vergleichbare Vorher-/Nachher-Bilder mit demselben Spielstand, mindestens Stadt, Karte, Logistik und Bündnis jeweils Desktop/Mobil. Ergänze einen kompakten Bildüberblick über die anderen Bereiche. Betrachte die gerenderten Bilder selbst und korrigiere sichtbare Schwächen vor Abschluss. Dokumentiere konkrete Designentscheidungen, nicht nur bestandene DOM-Tests. Die kurzen Wege aus 18a erneut prüfen: direkter Ausbau ein Klick, Neubau zwei, Forschungsplanung und Start zwei bei gültiger Universität, fertig ausgefüllter Transport ein Startklick. Zusätzliche Eingaben separat zählen.
 
-Bündnis-ID serverseitig unveränderlich erzeugen; lokal eindeutige UUID und instanceId der Welt verwenden. Namen und Kürzel sind Anzeige-/Suchwerte, keine Autorität und keine Dateipfade.
+## B. Stationierte Bündnisunterstützung
 
-Gründungsformular:
-- Name: nach Trim/NFKC 3–40 Unicode-Codepunkte.
-- Kürzel: 2–5 ASCII-Buchstaben/Ziffern, serverseitig in Großbuchstaben normalisieren.
-- Öffentliche Beschreibung: optional, höchstens 500 Unicode-Codepunkte.
-- Eigene zahlende Stadt ausdrücklich sichtbar auswählen.
-- Ressourcenpreis und Mitgliederlimit vor Start anzeigen.
+### B1. Spielbarer Nutzen und Abgrenzung
 
-Namen und Kürzel müssen jeweils unter aktiven Bündnissen der Welt normalisiert eindeutig sein. Namensvergleich nach NFKC, Trim und vereinheitlichter Groß-/Kleinschreibung; konkrete Normalisierung dokumentieren und testen. Texte ohne Steuerzeichen, als Text rendern, kein HTML.
+Ein Verbündeter kann einen Teil meiner Infanterie vorübergehend aufnehmen und aus seiner Stadt ernähren. Ich behalte die Einheiten und kann sie zurückrufen. Der Gastgeber kann sie jederzeit zurückschicken. Der Nutzen vor Einführung von PvP ist die vereinbarte Versorgung und Entlastung der Heimatstadt. Keine vorgetäuschte Verteidigungswirkung und kein Kampfbonus.
 
-Name und Kürzel sind in Version 1 nach der Gründung unveränderlich. Beschreibung kann mit entsprechenden Rechten geändert werden. Aufgelöste Bündnisse geben Name/Kürzel wieder frei; IDs werden niemals wiederverwendet. Alte Einladungen/Links dürfen nicht auf ein neues gleichnamiges Bündnis umgebogen werden.
+Erste Version: nur positive ganzzahlige Infanteriemenge innerhalb der bestehenden Einsatzgrenzen, ohne General, LKW, Späher, Warenladung, Verzögerung oder Teilrückruf. Keine neuen Einheitentypen. Kein automatisches Versenden, kein gemeinsames Lager, Handel, PvP oder Matrix. Eigene permanente Verlegung und normale Lieferungen unverändert lassen.
 
-Gründung nur, wenn der angemeldete Kommandant noch keinem Bündnis angehört und die gewählte Stadt ihm gehört. Mitgliedschaft gilt für den Kommandanten mit allen seinen Städten; fünf Städte belegen einen Mitgliederplatz.
+### B2. Anfrage, Zustimmung und Start
 
-Automatische serverseitige Gründungsvorschau gemäß 18a. Ein ausdrücklicher Gründungsbutton:
-- Zeit und fällige Ereignisse wie bisher abrechnen;
-- sämtliche Voraussetzungen und aktuelle Preisversion prüfen;
-- Kosten einmalig aus der gewählten Stadt bezahlen;
-- Bündnis anlegen, Gründer als einzigen Anführer eintragen;
-- Gründungszeit/Cooldown und dauerhaften Befehlsbeleg sichern;
-- zusammen atomar committen, erst danach bestätigen.
+1. Bei einer anderen Mitgliedsstadt „Unterstützung anbieten“ öffnen. Eigene Quelle, Ziel, Kommandanten, Menge, Hin-/Rückreise, einmalige Ölkosten, zusätzlicher Nahrungsbedarf pro Stunde und Eigentum erklären. Automatische Servervorschau. Der Absender sieht keine privaten Vorräte oder Nettoraten des Gastgebers.
+2. „Angebot senden“ erzeugt nur eine private Anfrage. Keine Reservierung, Abbuchung oder Bewegung. Nur eine offene oder angenommene, noch nicht gestartete Anfrage je exakter Quell-/Zielstadt-Kombination. Begrenze zusätzlich offene Anfragen pro Absender und Ziel und dokumentiere die Grenzen.
+3. Nur der Eigentümer der Zielstadt darf zustimmen oder ablehnen. Zeige ihm vor Annahme seine aktuelle und voraussichtliche Nahrungsbilanz mit dieser Infanterie, bestehende Zusagen gesondert und eine Warnung bei Defizit. Die Entscheidung bindet exakt beide Spieler, Städte, Bündnis, beide membershipIds, Menge und bestätigte zusätzliche Unterhaltsrate. Keine globale Offiziersfreigabe. Kein Einblick in den vollständigen Absenderbestand.
+4. Annahme bedeutet „Aufnahme erlaubt“, kein Zugriff auf Truppen oder Öl des Absenders. Empfänger kann die Zusage bis zum Start widerrufen, Absender kann vor Start stornieren. Nach Ablehnung, Ablauf oder Storno keine Buchung.
+5. Absender erhält die Zusage auch nach Offlinezeit. Erst sein ausdrückliches „Für X Öl entsenden“ nach neuer automatischer Vorschau startet die Reise. Erneut Verfügbarkeit, Besitz, Mitgliedschaft, Version, Kapazität, Öl, Ablauf und Unterhaltszusage prüfen. Keine Änderung der vereinbarten Truppenmenge ohne neue Zustimmung. Geänderte verbindliche Unterhaltsrate vor Abfahrt erfordert erneute Zustimmung; geänderte Ölkosten eine neue bewusste Startbestätigung.
+6. Eine Zusage garantiert keinen späteren Versorgungserfolg. Alle Beteiligten sehen die vereinbarte maximale Aufenthaltsdauer und den automatischen Rückkehrzeitpunkt ab Stationierung. Es gibt keine automatische Nachforderung oder Verlängerung.
 
-Keine Rückzahlung bei späterem Austritt oder Auflösung. Vorschau reserviert weder Namen noch Geld.
+Vorläufige validierte ENV-Standards: SUPPORT_OFFER_TTL_HOURS=24 (1 bis 168 ganze Stunden, ab Angebot einschließlich Zusage), SUPPORT_MAX_STATION_HOURS=72 (1 bis 720 ganze Stunden ab Ankunft). Speichere Angebotsablauf und zugesagte Aufenthaltsdauer am Angebot; Änderungen gelten nur für neue Angebote. now >= expiresAt bedeutet abgelaufen. Serverzeit verwenden. .env.example, compose.yaml und Betriebsdokumentation pflegen.
 
-Öffentlich innerhalb der authentifizierten Welt sichtbar:
-ID, Name, Kürzel, Beschreibung, Gründungsdatum, Mitgliederzahl/Limit, Mitglieder-Kommandantennamen und Rollen sowie bereits öffentliche Stadtpositionen. Keine neuen Rankings oder Bündnispunkte in diesem Auftrag.
-
-Nicht öffentlich:
-Chat, interne Mitteilung, Einladungen, Verwaltungsprotokoll, private Ressourcen, Garnisonen, Forschung, Generäle, Queues und Berichte.
+### B3. Zustände, Öl und Rückkehr
 
-## 4. Mitgliedschaft und Einladungen
-
-Erste Version verwendet ausschließlich Einladungen, keine offenen Sofortbeitritte und kein zusätzliches Bewerbungssystem.
-
-Anführer/Offizier lädt einen vorhandenen Kommandanten derselben Welt ein. Name wird nach bestehender Kontonormalisierung aufgelöst, danach bleibt die Empfänger-ID verbindlich. Nicht anhand frei gesendeter Besitzerfelder entscheiden.
-
-Einladung enthält stabile ID, Bündnis-ID, Aussteller-ID, Empfänger-ID, createdAt, expiresAt, Status und gegebenenfalls Abschlusszeit.
-
-Regeln:
-- Eigene Mitglieder, sich selbst und bereits einem anderen Bündnis angehörende Kommandanten nicht neu einladen.
-- Pro Bündnis/Empfänger höchstens eine offene Einladung; erneutes Senden erzeugt weder Doppelobjekt noch verlängert es die Frist.
-- Ein Kommandant darf mehrere Einladungen verschiedener Bündnisse bis zum genannten Limit besitzen.
-- Einladung reserviert keinen Mitgliederplatz.
-- Nur der Empfänger darf annehmen oder ablehnen.
-- Bei Annahme erneut Bündnisexistenz, offene/unabgelaufene Einladung, aktuelle Mitgliedschaft und Kapazität prüfen.
-- Bei now >= expiresAt abgelaufen. Clientuhr ist nicht maßgeblich.
-- Erfolgreiche Annahme macht andere offene Einladungen desselben Spielers ungültig.
-- Bei inzwischen vollem Bündnis keine Teilaufnahme; Einladung darf bis Ablauf offen bleiben und später erneut angenommen werden.
-- Widerruf durch aktuelle berechtigte Verwaltung.
-- Einladung gilt im Namen des Bündnisses. Ein späterer Rollenwechsel des Ausstellers allein widerruft sie nicht; aktuelle Verwaltung kann sie widerrufen.
-- Auflösung macht alle offenen Einladungen dieses Bündnisses ungültig.
-
-Beitritt kostenlos, ohne automatische Ressourcen-/Truppenbewegung. Nach Austritt erneuter Beitritt nur über eine neue gültige Einladung. Neue Mitgliedschaft erhält eine neue membershipId; alte Rollenbefehle dürfen nach Aus-/Wiedereintritt nicht wieder wirksam werden.
-
-Offline-Empfänger sieht offene Einladungen nach Login/Resume. Eine persistente Einladungsübersicht mit Badge genügt; keine automatischen privaten Nachrichten als notwendiger zweiter Zustellweg.
-
-## 5. Rollen und Rechte
-
-Pro aktivem Bündnis genau ein Anführer. Rollen:
-
-| Aktion | Anführer | Offizier | Mitglied |
-| --- | --- | --- | --- |
-| Interne Inhalte lesen, Chat senden, selbst austreten | ja, Austrittsregel beachten | ja | ja |
-| Einladen / offene Einladungen widerrufen | ja | ja | nein |
-| Beschreibung / interne Mitteilung bearbeiten | ja | ja | nein |
-| Normales Mitglied ausschließen | ja | ja | nein |
-| Offizier ausschließen | ja | nein | nein |
-| Befördern / degradieren | ja | nein | nein |
-| Führung übertragen | ja | nein | nein |
-| Eigenen Chatbeitrag entfernen | ja | ja | ja |
-| Fremden Chatbeitrag moderieren | ja | ja | nein |
-| Bündnis auflösen | nur als letztes Mitglied | nein | nein |
+Zustandsfolge: angeboten → zugestimmt → Hinreise → stationiert → Rückreise → zurückgekehrt. Zusätzliche eindeutige Endzustände für Ablehnung, Widerruf/Storno, Ablauf und vollständigen Verlust. Übergänge ausschließlich serverseitig, auch offline. Stabile Auftrags-ID, Version und geordnete Ereignisse.
 
-Offiziere dürfen weder Anführer noch andere Offiziere entfernen oder sich selbst befördern. Selbstentfernung erfolgt über Austritt, nicht über Ausschluss.
-
-Führungsübergabe:
-- Nur aktueller Anführer.
-- Ziel muss aktuell Mitglied desselben Bündnisses sein.
-- Ausdrückliche Bestätigung mit altem/neuem Namen.
-- Ziel wird Anführer, bisheriger Anführer Offizier.
-- Beide Änderungen atomar; niemals null oder zwei Anführer.
-- Keine automatische Wahl und kein automatischer Machtwechsel wegen Offlinezeit.
-
-Austritt:
-- Normale Mitglieder/Offiziere können mit ausdrücklichem Klick austreten.
-- Anführer mit weiteren Mitgliedern muss zuvor Führung übertragen.
-- Einziger verbleibender Anführer kann das Bündnis nach Folgenbestätigung auflösen.
-- Keine Auflösung mit weiteren Mitgliedern; diese Regel vereinfacht die erste Version und verhindert unbeabsichtigtes Entfernen aller.
-
-Ausschluss/Austritt:
-- Rechte und aktuelle Zielmitgliedschaft im Server erneut prüfen.
-- Entfernt sofort zukünftigen Zugang zu internen Inhalten und Aktionen.
-- Client bekommt eine minimale Mitgliedschaftsänderung und entfernt private Bündnisansichten/Entwürfe aus aktivem UI-Zustand.
-- Bereits früher gelesene Inhalte können technisch nicht rückwirkend ungelesen gemacht werden; keine solche Zusage.
-- Städte, Einheiten, Ressourcen, Generäle und bisherige eigene Spielberichte bleiben beim Spieler.
-- Laufende gewöhnliche Ressourcenlieferungen bleiben nach bisherigen Regeln bestehen.
+- Beim Start einmalig die Infanterie aus der Quelle ausbuchen und Hin- plus Rückwegöl aus derselben Stadt bezahlen. Bestehende Distanz-, Reisezeit-, Öl-, Traglast- und Ladetechnikregeln für neue Aufträge wiederverwenden. Keine zweite Zahlung beim Rückruf.
+- Für exakten Einwegbedarf E gilt ohne Verzögerung Zahlung = ceil(2 × E); der Hinweg verbraucht Zahlung minus E, die Rückreserve ist E. Mit bestehender ganzzahliger Milliölrechnung einmal runden. Beispiel: E = 2,4 ergibt 5 Öl beim Start, davon 2,6 für den Hinweg und 2,4 Rückreserve. Gesamtes Betriebsöl muss bei Abfahrt in die effektive Traglast passen. Kein kostenloser Rückweg durch Rundung.
+- Beim Start Reisezeiten, Regelversionen und Rückreserve speichern. Rückreserve ist gebunden, nicht plünderbar, kein Stadtbestand und keine Ware. Keine Erstattung, auch bei vorzeitiger Rückkehr.
+- Unterwegs und bei Rückreise keine städtische Nahrungsbelastung. Am Ziel stationiert verursacht die Gruppe dort ab Ankunft Unterhalt. Keine Truppe darf parallel verfügbar oder doppelt abgerechnet sein.
+- Während Hinreise können Eigentümer und Empfänger die Stationierung verhindern. In Version 1 keine erfundene Zwischenposition: „Bei Ankunft direkt zurück“ unwiderruflich vormerken. Volle normale Hinreise zu Ende, danach ohne Stationierung und ohne Nahrungsabbuchung sofort normale Rückreise. Diesen Ablauf vor dem Klick erklären.
+- Stationiert: Eigentümer „Zurückrufen“, Gastgeber „Nach Hause schicken“. Beide lösen denselben einmaligen Rückweg zur ursprünglichen Heimatstadt aus. Nach Ablauf der maximalen Standzeit automatisch zurück. Keine Umleitung. Bei bereits laufender Rückfahrt nur Status anzeigen, keine zweite Fahrt.
+- Nach Hungerverlusten nur Überlebende zurückführen. Reserviertes Rücköl je verlorener Infanterie proportional zum gespeicherten exakten Bedarf als Verlust ausweisen. Restreserve reicht für die Überlebenden und wird vollständig verbraucht. Keine neue Stadtzahlung, kein Rückerstattungstrick. Bei vollständigem Verlust Gruppe abschließen und Reserve als verloren bilanzieren, keine Geisterreise.
+- Bei Rückkehr Überlebende genau einmal der Heimatgarnison hinzufügen und ab dann den dortigen Unterhalt fortsetzen. Ergebnisbericht an beide Beteiligte mit Startmenge, stationierter Zeit, Verlusten, Rückkehrmenge, Rückkehrgrund und Brennstoffbilanz. Private Stadtdaten der Gegenseite auslassen.
 
-Rollen- und Mitgliederbefehle binden erwartete aktuelle Mitgliedschaft/Verwaltungsversion. Autorisierung bei jeder Mutation neu prüfen. Ein veralteter Tab hat keine alten Rechte. Chatnachrichten dürfen nicht jede unabhängige Verwaltungsaktion durch eine gemeinsame globale Konfliktversion ungültig machen; fachlich getrennte Versionen verwenden.
+### B4. Versorgung, Hunger und Eigentum
 
-## 6. Interner Chat, Mitteilung und Protokoll
+Stationierte Gäste sind separate, identifizierbare Gruppen. Niemals den frei befehligbaren Zielstadttruppen zuschlagen. Weder Gastgeber noch Bündnisleitung können sie für Kampf, Lieferung, Verlegung, Ausbildung oder einen anderen Auftrag einsetzen. Der Eigentümer kann sie erst nach Rückkehr neu disponieren.
 
-Chat ist ein einfacher, persistenter Textkanal je Bündnis:
-- nur aktuelle Mitglieder können lesen und schreiben;
-- Nachricht 1–2000 Unicode-Codepunkte nach Trim, kontrollierte Zeilenumbrüche erlaubt, keine unzulässigen Steuerzeichen;
-- kein HTML, keine Datei-Uploads, kein Markdown mit ausführbaren Inhalten;
-- serverseitige ID, Absender-ID/Name, Zeitpunkt und monoton steigende Sequenz je Bündnis;
-- eindeutige Reihenfolge bei gleicher Uhrzeit;
-- ältere Beiträge bis zur Retentionsgrenze paginiert abrufen;
-- neue Mitglieder dürfen den aktuell gespeicherten Chatverlauf lesen; dies in der UI kurz erklären;
-- keine Bearbeitung gesendeter Nachrichten in Version 1.
+Bestehende Versorgung in game-core erweitern, keine zweite parallele Hungeruhr. Pro Gastgruppe: Anzahl lebender Infanteristen × jeweils geltende Infanterie-Unterhaltsrate des Standorts. Beispiel bei einer konfigurierten Rate von 36 Nahrung pro Stunde und 10 Gästen: 10 × 36 = 360 zusätzliche Nahrung pro Stunde. Keinen Beispielwert fest einbauen.
 
-Moderation:
-Eigene Beiträge entfernen; Anführer/Offiziere dürfen fremde Beiträge entfernen. Nur aktuelle Mitglieder mit dem entsprechenden Recht dürfen handeln. Entfernte Texte nicht weiter ausliefern; neutralen Platzhalter mit Sequenz und Moderationskennzeichnung behalten, solange im gespeicherten Fenster. Kein Lösch-Replay, das Text wieder erscheinen lässt.
+- Bürgermeister und Forschung wirken wie bisher auf die Produktion der jeweiligen Stadt. Während Stationierung gilt die bestehende Versorgungshistorie des Gastgebers, einschließlich späterer wirksamer ENV-Änderungen.
+- Bei Mangel teilen örtliche eigene Truppen und versorgungspflichtige Gäste dieselbe Schonfrist, Hungerwelle und Erholung der Stadt. Keine neue Schonfrist je Ankunft, kein Zurücksetzen durch Rückruf. Einheiten mit Nullunterhalt wie bisher aus der Verlustbasis ausnehmen.
+- Bestehende Gesamtverlustrechnung einmal auf alle betroffenen Gruppen anwenden, proportional mit stabiler Restverteilung nach Gruppen-ID. Keine separate Aufrundung je Gastgruppe. Gastverluste nur am zugehörigen Auftrag verbuchen. Besitzer über eigene Verluste informieren, keine fremden Gruppendetails preisgeben.
+- In der Heimat als „Bei Verbündeten“ gesondert sichtbar, aber nicht stationiert oder verfügbares Personal. In der Zielstadt eigene und fremde Garnison getrennt, in der Unterhaltsaufschlüsselung gemeinsam nachvollziehbar. Kein Zuwachs bei Ausbildungsaufgaben, XP oder Kommandantenpunkten.
+- Zeit chronologisch bis zur nächsten Grenze abrechnen. Bestehende Reihenfolge für Wirtschaftsabschlüsse, gleichzeitige Missionsereignisse und nachgelagerte Hungerwellen bewahren. Bei gleichen Zeitpunkten stabile Ereignisfolge verwenden. Vor einem manuellen Befehl alle bereits fälligen Übergänge verarbeiten. Keine rückwirkende Rettung bereits verlorener Einheiten. Offline-Vorsprung über Ankunft, Hunger, automatischen Rückweg und Heimkehr muss dasselbe Resultat liefern wie schrittweise Abrechnung.
 
-Sequenzen niemals wegen Retention oder Löschung zurücksetzen. Maximal 200 Beitragsplätze einschließlich Platzhaltern. Vergangener Verlauf außerhalb dieses Fensters ist nicht mehr verfügbar; UI behauptet kein unbegrenztes Archiv.
+### B5. Bündnisaustritt und Zugriff
 
-Angeheftete interne Mitteilung:
-ein separat gespeicherter Text bis 2000 Codepunkte, Autor und Änderungszeit. Anführer/Offiziere bearbeiten oder leeren sie. Änderungen mit erwarteter Mitteilungsversion; keine stille Überschreibung aus zweitem Tab.
+Bei Austritt, Ausschluss, Auflösung oder Wegfall einer der beiden gebundenen Mitgliedschaften im selben fachlichen Vorgang:
+- Noch nicht gestartete Angebote/Zusagen ungültig machen.
+- Hinreisende Gruppen auf direkte Rückreise bei Ankunft setzen.
+- Stationierte Überlebende sofort auf Rückreise schicken.
+- Laufende Rückreisen unverändert abschließen.
 
-Ungelesen:
-Serverseitiger lastReadSequence je aktueller membershipId, monoton und höchstens bis zu einer für das Mitglied gelieferten/gültigen Sequenz. Neue Mitgliedschaft startet beim aktuellen Chatende; bestehende Historie ist lesbar, aber erzeugt keinen künstlichen Berg alter ungelesener Meldungen. Nur tatsächlich sichtbare Beiträge als gelesen markieren. Andere Tabs desselben Spielers aktualisieren. Nach Retention nur noch verfügbare ungelesene Beiträge zählen.
+Erneuter Beitritt mit neuer membershipId reaktiviert nichts. Rollen- oder Führungswechsel bei unveränderter Mitgliedschaft allein lösen keine Rückkehr aus. Bestehende private Chatrechte nach Austritt weiterhin sofort entziehen. Beide Beteiligte behalten ausschließlich notwendige eigene Auftragsdaten und ihren Abschlussbericht, bis die Rückabwicklung abgeschlossen ist bzw. als eigene Historie. Dritte, auch Offiziere, erhalten keine privaten Gruppen-/Versorgungsdetails.
 
-Interne Verwaltungsereignisse:
-Gründung, Beitritt, Austritt, Ausschluss, Rollen-/Führungswechsel, Mitteilungsänderung und Chatmoderation mit Akteur/Zeitpunkt nachvollziehbar zeigen. Höchstens letzte 100 Einträge; keine Ressourcenstände oder private Nachrichten hineinschreiben. Chat nicht zusätzlich in jeder Spieler-Postbox duplizieren.
+### B6. Integration, Speicherung und Fehlerfälle
 
-## 7. UI und Integration in die bestehende Welt
+Einstiege: Bündnis → Mitgliedsstadt, passende Feldkarte und Logistik → Unterstützung. Zeige offen, zugesagt, unterwegs, stationiert und Rückreise mit zuständigem Spieler und klarer nächster Aktion. Aktivitäten, Versorgung, Stadtübersicht, Militärbestand und Postbox ergänzen. Keine weitere Hauptnavigation.
 
-Ergänze einen klar beschrifteten Hauptbereich „Bündnis“. Er ist eine begründete Erweiterung auf acht Hauptbereiche; die sieben bisherigen bleiben erhalten. Mobile Mehr-Navigation mit Bündniseintrag, keine neue unübersichtliche Seitenleiste und kein Rückfall zur Pflicht-Aktionssidebar aus der Zeit vor 18a.
+Vorhandenen authentifizierten WebSocket verwenden. Geeignete Familien für Vorschau, Angebot, Antwort, Storno, Start, Rückruf, Rücksendung und private Statusupdates dokumentieren. Keine HTTP-Spielbefehle oder Pollingschleifen. Rollen, Identitäten, Zielbesitz und Mitgliedschaften serverseitig aus Sitzung und Weltzustand bestimmen. Reconnect, zwei Tabs, späte Vorschauen, neue membershipId und verlorene Bestätigungen beachten.
 
-Ohne Mitgliedschaft:
-- Einladungen mit Annehmen/Ablehnen;
-- Bündnis suchen/vergleichen über Name/Kürzel;
-- öffentliches Profil;
-- sichtbarer Gründungseinstieg mit automatischer Vorschau und zahlender Stadt.
+Genau eine maßgebliche Gruppenmenge je Einsatzphase. Beschreibe vor Umsetzung, wie Versorgung, Weltqueue und Stadtadapter darauf zugreifen. Ein stabiles Einsatzregister darf bei Bündnisauflösung nicht verschwinden. Keine unabhängig veränderbaren Kopien in zwei Spielerdateien und im Bündnisobjekt. Abgeleitete Sichten müssen nach Neustart rekonstruierbar sein.
 
-Mit Mitgliedschaft:
-- Übersicht: Name/Kürzel, eigene Rolle, Beschreibung, angeheftete Mitteilung;
-- Mitglieder: Rollen, bereits öffentliche Städte, direkte passende Aktionen;
-- Chat mit Eingabefeld und lokalem Sendezustand;
-- Verwaltung nur mit passenden Rechten, inklusive Einladungsübersicht;
-- Protokoll als untergeordneter Bereich.
+Bestehende exklusive Weltqueue und Recovery-Journal nutzen. Ausbuchung, Ölzahlung, Auftrag, Versorgungszustand, betroffene Spieler, Weltänderung, Abschlussberichte und Wiederholungsbelege pro Übergang konsistent zusammen speichern. Erst dann bestätigen und gezielt pushen. Fingerprint/Request-ID plus fachliche Zustandsversion verhindern Doppelstart, doppelte Rückgabe und doppelte Verluste. Gleiche ID mit geändertem Inhalt ablehnen. Bei unklarem Ausgang synchronisieren statt blind mit neuer ID wiederholen.
 
-Nicht jede Aktion in ein eigenes Modal legen. Erhalt der 18a-Prinzipien:
-lokale Buttons, Kosten vor Start, automatische Vorschau, echte Entwürfe schützen, klare Fehlermeldungen und nur eine Dialogebene.
+Erweitere nur die tatsächlich betroffenen Schemata. Bei Weltregister explizite idempotente Migration Welt 5 → 6, Spieler 18 nur bei geänderter persistenter Spielerstruktur auf nächste freie Version. Ältere Migrationsketten, Neuanlage und Journal-Recovery berücksichtigen. Keine Altmission umdeuten. Unbekannte oder widersprüchliche Zustände nicht still löschen. Bestehende Bündnisbilder, Chat, Aufgabenansprüche und Spielstände bewahren.
 
-Bestätigung bei Gründung, Ausschluss, Führungsübergabe, Austritt und Auflösung angemessen in einem klaren Ablauf; keine redundante Bestätigung für Lesen/Filter/Chatnavigation. Nachricht senden bleibt ein bewusster Klick oder klar beschriftetes Tastaturverhalten, kein automatisches Senden.
+## C. Abnahme und Abschluss
 
-Mitgliedsstadt:
-- Stadtname und Koordinaten.
-- „Auf Karte zeigen“.
-- „Ressourcen liefern“ öffnet bestehendes Lieferformular mit genau dieser Zielstadt.
-- „Nachricht“ öffnet bestehende private Postbox mit Kommandant als Empfänger.
-- Quelle sichtbar wählen, bestehende Öl-/LKW-/Fracht-/Lagerregeln anwenden.
-- Keine automatische Mengenwahl, Abbuchung oder Truppenentsendung.
-- Keine private Versorgung des Empfängers anzeigen.
+Mit kontrollierter Serverzeit und isolierten Welten prüfen:
+1. Zwei Verbündete und ein unbeteiligter Spieler: korrekte Rechte und private Projektionen, Angebot ohne Abbuchung, ausdrückliche Zustimmung und getrennter Start. Keine Verlegung fremder Einheiten über den bisherigen Transferbefehl.
+2. Ablehnung, Storno, abgelaufene Zusage, geänderte Unterhalts-/Ölwerte, fehlende Einheiten, exakt ausreichende und zu geringe Kapazität. Zwei Starts bzw. Start gegen Widerruf ergeben genau einen gültigen Übergang.
+3. Positive Ölzahlung bei kurzer Strecke, einmalige Rundung, volle Reserve, normale Rückreise, Verluste und Nullüberlebende. Bilanz nach Abschluss: gestartet = zurückgekehrt + verloren; bezahlt = verbraucht + verloren.
+4. Stadtwechsel, zwei Tabs, keine doppelte Nahrung; gemeinsame Hungerwelle mit mehreren Gästen, laufende Schonfrist, Erholung, Nullunterhalt, Rückruf genau an Zeitgrenze, gleichzeitige Nahrungslieferung.
+5. Austritt, Ausschluss und Auflösung vor Start, auf Hinreise, stationiert und auf Rückreise. Sofortiger Wiedereintritt darf alte Zusagen nicht freigeben. Normale Lieferung bleibt bestehen.
+6. Offline-Aufholung, Neustart, injizierter Speicherfehler und Journal-Wiederholung vor/nach Ankunft und Heimkehr. Keine Doppelbuchung bei fehlender Bestätigung. Migration von Welt 5 mit Bündnissen, Bildern und laufenden Altaufträgen.
+7. Browser mit drei Konten und zwei Tabs: Angebot → Zustimmung → Start → Status beider Seiten → Rückruf/Heimkehr. Zweiter Durchlauf mit Bündnisaustritt. Desktop und Mobil, Tastatur, Verbindungsabbruch und Schutz echter Entwürfe. Bestehende Windrose und direkte Wege erneut prüfen.
 
-Eigene/allierte Städte auf der Weltkarte:
-Kürzel und eindeutige textliche Zugehörigkeit; eigene Stadt, Bündnispartner, andere Stadt weiterhin unterscheidbar. Bündniszeichen darf Stadtnamen und Windrose nicht verdecken.
+Führe npm test und npm run build sowie relevante aktuelle Browserskripte aus. Passe durch das Redesign überholte Selektoren an, ohne fachliche Assertions zu entfernen. Keine Ergebnisse erfinden.
 
-Öffentliche Kartendaten dürfen ausschließlich die öffentlichen Bündnisfelder ergänzen. Server leitet Zugehörigkeit aus dem Bündnisbestand ab, nicht aus Clientbehauptungen oder veralteten Kopien an einzelnen Städten.
+Aktualisiere README.md, docs/PROJECT.md, docs/WEBSOCKET.md und die Konfigurationsdokumentation. Erstelle docs/DESIGN_20_VALIDATION.md mit Bildvergleichen, visueller Prüfung und verbliebenen Grenzen sowie docs/ALLIANCE_SUPPORT_VALIDATION.md mit Zustandsmodell, Datenhoheit, Beispielbilanzen, ausgeführten Prüfungen und Fehlerfällen. Keine echten Spielerdaten committen.
 
-Bei Beitritt/Austritt/Auflösung:
-öffentliche Anzeige über geeignete Revision/Invalidierung aktualisieren; gecachte Kartenausschnitte und Detailkarten beachten. Keine Kamera-/Zoomänderung, keine Weltneugenerierung.
-
-Bündnismitgliedschaft gewährt keine fremden Stadtaktionen: Verbündete Stadt bleibt fremdes Eigentum. Die eigene-Stadt-Verlegung darf nicht versehentlich auf Verbündete erweitert werden. Gemeinsame NPC-Bestände und private Aufklärungsinformationen unverändert.
-
-## 8. WebSocket, Datenprojektion und Rechte
-
-Alles über den vorhandenen einzelnen WebSocket. Kein neuer HTTP-Spielendpunkt, kein zweiter Chat-WebSocket und kein periodisches Clientpolling.
-
-Mögliche Ereignisfamilien, an aktuelle Namens-/Formatregeln anpassen und dokumentieren:
-- alliance.list / alliance.get: begrenztes Verzeichnis und berechtigtes Profil.
-- alliance.create.preview / alliance.create.
-- alliance.update: öffentliche Beschreibung bzw. separate Mitteilung mit passenden Versionen.
-- alliance.invite.
-- alliance.invitation.respond / alliance.invitation.revoke.
-- alliance.role.change / alliance.leadership.transfer.
-- alliance.member.remove / alliance.leave / alliance.dissolve.
-- alliance.chat.list / alliance.chat.send / alliance.chat.remove / alliance.chat.read.
-- alliance.events.list.
-- gezielte private Änderungen und öffentliche invalidierende Zusammenfassungen.
-
-Authentifizierung und Weltzugehörigkeit immer prüfen. Alliance-/Player-/Membership-IDs sind Referenzen, keine Berechtigungsnachweise.
-
-Drei klar getrennte Projektionen:
-1. öffentlich für authentifizierte Spieler derselben Welt;
-2. intern für aktuelle Bündnismitglieder;
-3. einladungsbezogen nur für Empfänger und berechtigte Bündnisverwaltung.
-
-Ein normaler city.snapshot braucht nur kleine eigene Bündnis-/Einladungs-/Ungelesen-Zusammenfassungen. Nicht bei jedem Wirtschaftstick komplette Chat- und Mitgliederhistorien mitsenden.
-
-Paginierung mit stabilen Cursorn und festen Maxima. Vorhandene Nachrichten-/Bytegrenzen respektieren; Seiten zusätzlich nach serialisierter UTF-8-Größe begrenzen. Selbst legale lange Texte dürfen keine übergroßen Sammelpakete erzwingen.
-
-Private Pushes beim Versand erneut nach aktueller Mitgliedschaft filtern. Nicht nur beim Öffnen abonnieren und dann weiter blind senden. Bei Austritt, Kick und Auflösung subscriptions aller Tabs bereinigen. Verzögerte Antworten durch membershipId/Revision im Client abweisen; sie dürfen entfernte private UI-Daten nicht erneut einsetzen.
-
-Request-ID/Fingerprint-Prüfung beibehalten. Identischer Request liefert gespeichertes Ergebnis; abweichender Inhalt unter gleicher ID wird abgelehnt. Rechteentzug darf auch über Replay keine privaten Inhalte wieder freigeben: bei wiederholten alten mutierenden Requests gegebenenfalls nur minimales damaliges Ergebnis liefern, niemals eine damalige private Vollprojektion.
-
-Serverzeit gilt für Fristen und Ratelimits. Unbekannter Ausgang bei Verbindungsabbruch wird nach Resume abgeglichen, nicht mit neuer ID blind wiederholt.
-
-## 9. Speicherung, Migration und Transaktionen
-
-Eine autoritative Quelle für Mitgliedschaft und Rollen. Bevorzugt:
-- Bündnisse inklusive Mitglieder/Einladungen/Chat/Mitteilung/Protokoll im bestehenden world.json;
-- daraus abgeleiteter In-Memory-Index playerId → allianceId;
-- persönliche Spielstände bleiben in ihren Spieler-JSON-Dateien;
-- Gründungszahlung, letzter erfolgreicher Gründungszeitpunkt und dauerhafter Befehlsbeleg werden in derselben Transaktion gesichert; einen neuen Spieler-Metadatenwert nur mit passender Schema-Migration ergänzen oder den Zeitpunkt aus vorhandenen dauerhaften Belegen ableiten.
-
-Keine zweite unabhängig beschreibbare Mitgliedschaftsliste je Stadt oder Spieler. Indizes/Caches aus autoritativem Bestand rekonstruieren und auf Inkonsistenzen prüfen.
-
-Gelesener Stand: Welt 4, Spieler 18. Für den neuen Weltbestand explizite idempotente Weltmigration 4 → 5 vorsehen. Wenn neue persistente Spielerfelder erforderlich sind, zusätzlich Spieler 18 → 19; sonst nicht nur wegen der Auftragsnummer das Spielerschema erhöhen. Tatsächliche Entscheidung dokumentieren.
-
-Alle älteren Migrationspfade bis zum neuen Weltschema durchlaufen lassen, nicht einen alten Zweig bei 4 beenden. Neue Welten erhalten denselben gültigen leeren Bündnisbestand. Karten-Seed, Felder, NPCs, Städte, Claims und laufende Missionen unverändert erhalten.
-
-Erhalte bestehende Spielerressourcen, Aufgabenansprüche, Punkte, XP, Forschung, Generäle, Warteschlangen, Hunger- und Regelhistorien. Keine Altspieler automatisch einem Bündnis zuweisen und keine Gründungsgebühr rückwirkend verlangen. Unbekannte Schemata, widersprüchliche Mitgliedschaften oder beschädigte Rollenbestände sichtbar ablehnen; keine stille Reparatur durch Löschen oder zufällige Führungszuweisung.
-
-Nutze die bestehende serialisierte Weltqueue und das Recovery-Journal:
-- parallele Gründung mit gleichem Namen/Kürzel: genau eine gewinnt;
-- zwei Annahmen für den letzten Mitgliederplatz: höchstens eine gewinnt;
-- gleichzeitige Annahme verschiedener Bündnisse: maximal eine Mitgliedschaft;
-- Gründungsgebühr und angelegtes Bündnis sind dieselbe Transaktion;
-- Führungsübergabe schreibt beide Rollen zusammen;
-- erst nach erfolgreichem Commit bestätigen und Updates senden.
-
-Bekannte Speicherfehler dürfen keinen nur im Arbeitsspeicher geänderten Bündnisstand für Folgeaktionen freigeben. Bestehendes Recovery-Verhalten beachten und bei Fehlern vor weiterer Arbeit synchronisieren/stoppen.
-
-Dauerhafter Gründungsbeleg muss auch nach Auflösung und Request-Historienbereinigung erneute Zahlung durch denselben alten Befehl verhindern. Keine Doppelmitgliedschaft und keine erneute Wiederbelebung verbrauchter Einladungen durch Wiederholung.
-
-Chat-/Moderationsdeduplizierung unabhängig vom sichtbaren letzten-200-Fenster behandeln. Das unterstützte Wiederholungsfenster dokumentieren; normale Wiederholung und Reconnect innerhalb dieses Fensters dürfen auch nach Pruning keine zweite Nachricht oder Löschrücknahme erzeugen.
-
-Terminale Einladungen/aufgelöste Bündnisse dürfen kontrolliert bereinigt werden, soweit benötigte kompakte Abschluss-/Deduplizierungsbelege erhalten bleiben. Keine unbeschränkte neue Kopie aller Chatnachrichten. Backup/Wiederherstellung weiterhin vollständiges gestopptes Weltverzeichnis; keine neue externe Datenbank.
-
-## 10. Vorbereitung für spätere Föderation
-
-Jetzt ausschließlich lokale Bündnisse implementieren. Fachliche Regeln unabhängig vom Transport halten und IDs zusammen mit instanceId eindeutig referenzierbar machen.
-
-Keine Matrix-Verbindung, keine Homeserver-Zugangsdaten und keine serverübergreifenden Einladungen oder Lieferungen hinzufügen. federationEnabled bleibt unverändert false.
-
-Die bestehende Föderationsplanung bleibt gültig; lokale Mitgliedschaft ist später kein Beweis für Vertrauen in fremde Server. Keine neue Sicherheitszusage und keine ungeprüfte Übernahme externer Ressourcen.
-
-## 11. Abnahme
-
-Automatisierte Kern-/Server-/Integrationstests für:
-1. Gründung mit gültiger eigener Stadt, einmaliger Gebühr, Name/Kürzel-Normalisierung, unzureichenden Ressourcen und fremder Stadt.
-2. Zwei gleichzeitige Gründungen mit gleichem Namen/Kürzel; keine Doppelzahlung beim Verlierer.
-3. Mitgliedschaft pro Kommandant einschließlich fünf Städten, niemals pro Stadt.
-4. Einladungen: Ausgabe, Duplikat, Ablehnung, Widerruf, Ablauf exakt an Zeitgrenze, Offline-Login, volles Bündnis, fremder Empfänger.
-5. Zwei Annahmen letzter Platz; zwei Bündnisse für denselben Spieler; andere Einladungen nach Erfolg ungültig.
-6. Vollständige Rollenmatrix, veralteter Offizier-Tab, neue membershipId nach Wiederbeitritt.
-7. Führungsübergabe mit genau einem Anführer, Austrittssperre und Auflösung nur als letzter Anführer.
-8. Entfernte/aufgelöste Mitgliedschaft hat keinen privaten Lese-, Schreib- oder Push-Zugang; öffentliche Projektion enthält keine internen Daten.
-9. Chatreihenfolge, Rate-/Längenlimits, Moderation, Retention, monotone Lesemarkierung, Mehrtab-Updates und erneuter Beitritt.
-10. Keine Textausführung durch HTML-/Scriptinhalt; Unicodegrenzen, Payloadgrößen und Paginierung.
-11. Request-Wiederholung, verlorene Bestätigung, Pruning, Neustart und injizierte Speicherfehler nach Journal-/Welt-/Spielerwrite.
-12. Migrationsketten alter Welten einschließlich Welt 4; Karte und vollständige bestehende Spielermechaniken erhalten.
-13. ENV-Änderungen: neue Gründungsangebote, eingefrorene Mitgliederlimits, alte Einladungstermine unverändert.
-14. Bestehende Lieferung an Mitglied ist normaler Transport; keine fremde Truppenverlegung; Austritt/Auflösung verändert laufende Lieferung nicht.
-15. Kartenrevision und gecachte Zugehörigkeit aktualisieren, ohne Kamera/Windrose oder private Aufklärung zu verändern.
-
-Browserdurchlauf mit mindestens drei Testkonten und zwei Tabs:
-- A gründet, lädt B ein; B nimmt nach erneuter Anmeldung an.
-- A befördert B; B lädt C ein, kann A aber nicht entfernen oder Führung übernehmen.
-- B/C chatten; Nachrichten erscheinen live und bleiben nach Neustart.
-- Berechtigter moderiert einen Beitrag; Text verschwindet auch in anderem Tab.
-- A öffnet Mitgliedsstadt und startet ausdrücklich eine reguläre Lieferung.
-- Führung an B übertragen; A tritt aus und erhält keine neuen internen Inhalte.
-- Restliche Mitglieder verlassen nach Regeln das Bündnis; letzter Anführer löst auf.
-- Fehlversuche und Bestätigungsverlust erzeugen weder Doppelgebühr noch Doppelmitgliedschaft.
-
-Desktop und 390/320 px prüfen: Bündniseinstieg, Gründungsformular, Einladungen, Rollen, Chat, Lieferung, Tastatur/Fokus, echte Entwürfe und Offlinezustand. Bestehende 18a-Hauptwege und Windrose gezielt regressionsprüfen.
-
-npm test und npm run build ausführen. Kontrollierte Uhr für Fristen verwenden. Nur tatsächlich ausgeführte Browser-/Laufzeitprüfungen als bestanden ausweisen.
-
-## 12. Dokumentation und Abschluss
-
-Aktualisiere README.md, docs/PROJECT.md, docs/WEBSOCKET.md, .env.example, erforderliche Compose-/Betriebsdokumentation und dokumentiere den tatsächlichen Schema-/Regelstand.
-
-Erstelle docs/ALLIANCES_VALIDATION.md mit:
-- tatsächlichen Testbefehlen und Ergebnissen;
-- Rechte-/Sichtbarkeitsmatrix;
-- Migration, Recovery, Mehrtab- und Konkurrenzfällen;
-- Desktop-/Mobilnachweisen;
-- Einschränkungen einschließlich Chatretention und Wiederholungsfenster.
-
-Implementierten Stand von Planung trennen. Keine unbelegten Originalspielwerte oder behauptete Föderation.
-
-Abschluss kurz: spielbarer Bündnisablauf, relevante Dateien, geprüfte Fälle, offene Grenzen.
-
-Als nächsten separat zu spezifizierenden Auftrag stationierte Bündnisunterstützung prüfen: Eigentümer bleibt derselbe, Empfängerzustimmung, stationärer Unterhalt, Hungerfolgen, Rückwegöl, Rückruf und automatischer Umgang mit Austritt/Ausschluss müssen davor vollständig festgelegt werden. In Auftrag 19 keine Platzhalterbewegungen dafür bauen.
+Berichte getrennt, was gestalterisch und spielerisch fertig ist. Kein Auftrag 21 in diesem Umfang. Handel und PvP bleiben spätere Themen.

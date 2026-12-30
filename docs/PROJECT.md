@@ -4,13 +4,36 @@
 
 Ein dauerhaftes Browserstrategiespiel mit eigenständiger Implementierung. Spielcode im Browser und auf dem Server wird in JavaScript geschrieben. HTML und CSS übernehmen Struktur und Darstellung. Jeder soll später eine eigene Instanz betreiben können. Die Teilnahme an einer Föderation bleibt optional. Blockchain und eine zentrale Pflichtregistrierung sind nicht vorgesehen.
 
+## Nächster Auftrag 20: Neue Spielgestaltung und stationierte Bündnisunterstützung
+
+Am 30.12.2026 nach bestätigter Umsetzung von Auftrag 19 beauftragt. **Spezifiziert, noch nicht implementiert.** [Vollständiger Auftrag](../CODEX_PROMPT.md). Ausgangspunkt: [main ea54123](https://github.com/bavxhack/War2glory/tree/ea54123d133c0f2f1d275f3134d5985cb4b71bed), Weltschema 5, Spielerschema 18. Die Planung stützt sich auf Repository-Dateien und vorhandene Screenshots, nicht auf neu ausgeführte Spieltests.
+
+### A. Gestaltung des gesamten Spiels
+
+Eine gemeinsame Bildsprache für alle acht Bereiche, Anmeldung und Nebenansichten. Zielbild ist eine bespielbare Kommandantur mit räumlichem Stadtplan, Wegen und direkt bedienbaren Grundstücken. Die Illustration und die jeweilige Aufgabe stehen im Mittelpunkt. Ruhige dunkle Grundflächen, warme Akzente, klare Schrift und eigene einheitliche Symbole ersetzen konkurrierende Rahmen und gleichförmige grüne Kacheln. Die räumliche Weltkarte mit Windrose, direkte Aktionen aus 18a und die vorhandenen Bündnisbilder bleiben erhalten.
+
+Preis, Dauer, Wirkung und Aktion stehen zusammen. Nullboni, doppelte Ortsangaben und lange Standarderklärungen aus der Hauptansicht entfernen. Mobil eigenständig gestalten, keine verdeckten Aktionen. Stadt zuerst als Referenz umsetzen, visuell prüfen und den Entwurf auf sämtliche Ansichten übertragen. Vergleichbare Vorher-/Nachher-Bilder für Stadt, Weltkarte, Logistik und Bündnis auf Desktop und Mobil sowie ergänzende Ansichten und Bedienprüfungen in docs/DESIGN_20_VALIDATION.md dokumentieren.
+
+### B. Stationierte Unterstützung
+
+Ein Verbündeter kann vorübergehend eigene Infanterie eines anderen Mitglieds aufnehmen und ernähren. Bis zur späteren PvP-Phase ist dies ein Versorgungs- und Stationierungsauftrag ohne Verteidigungsbonus. Keine Fremdverfügung, kein gemeinsamer Truppenpool. Nur Infanterie ohne General, zusätzliche Ladung oder Verzögerung in dieser Version.
+
+- Absender bietet eine konkrete Menge aus eigener Stadt an. Gastgeber stimmt der Aufnahme und zusätzlichen Nahrungsbelastung ausdrücklich zu. Erst der Absender startet nach erneuter Serverprüfung. Angebot und Zustimmung buchen weder Öl noch Truppen.
+- Eigene vorläufige ENV-Standards: SUPPORT_OFFER_TTL_HOURS=24 Stunden einschließlich Zusage und SUPPORT_MAX_STATION_HOURS=72 Stunden ab Ankunft. Am Angebot festhalten. Zulässig sind ganze Stunden von 1 bis 168 bzw. 1 bis 720.
+- Einmalige Zahlung für beide Wege bei Start: exakten Einwegbedarf verdoppeln und einmal aufrunden. Gesamtes Betriebsöl muss in die effektive Traglast passen. Rückreserve bleibt gebunden. Keine zweite Zahlung oder Erstattung.
+- Unterwegs kein Stadtunterhalt. Ab Ankunft versorgt der Gastgeber die Gruppe nach seinen geltenden Stadtraten. Bestehende Hungeruhr und eine gemeinsame proportionale Verlustwelle mit stabiler Verteilung; keine neue Schonfrist je Gast. Nur Überlebende kehren zurück, verlorenes Rücköl getrennt ausweisen.
+- Eigentümer ruft zurück oder Gastgeber schickt zurück. Bei Ablauf und Wegfall der Mitgliedschaft automatisch heim. Auf der Hinreise bedeutet das direkte Umkehr bei Ankunft ohne Stationierung. Eine begonnene Rückreise läuft genau einmal weiter. Erneuter Beitritt reaktiviert nichts.
+- Neue Unterstützung von bisherigen Lieferungen und permanenter Verlegung trennen. Keine fremde Verlegung, kein Zugriff der Bündnisleitung auf Kontingente. Nur die beiden Beteiligten sehen die notwendigen Auftragsdetails. Private Stadtbestände, Berichte und andere Gruppen bleiben geschützt.
+
+Die Umsetzung benötigt konsistente Bestände, Zeitabrechnung, Wiederholungsbelege und Journal-Recovery über beteiligte Spieler und Welt. Das Einsatzregister muss auch bei Bündnisauflösung erhalten bleiben. Schemata nur bei tatsächlich veränderter Speicherung migrieren. Codex dokumentiert ausgeführte Mehrspieler-, Offline-, Hunger-, Öl-, Abbruch- und Wiederanlaufprüfungen in docs/ALLIANCE_SUPPORT_VALIDATION.md. Handel, gemeinsame Angriffe, PvP und Matrix folgen separat.
+
 ## Aktueller Stand: Auftrag 19
 
 Seit 26.11.2026 ist die Bündnisoberfläche als kompakte Übersicht mit eigenen Bereichen für Mitglieder, Chat, Verwaltung und Verzeichnis gegliedert. Entwürfe bleiben beim internen Wechsel erhalten; die Mitgliedervorschau führt zur vollständigen Liste. Backend und Schema 5/18 bleiben unverändert. Nachweise: [ALLIANCE_OVERVIEW_VALIDATION.md](ALLIANCE_OVERVIEW_VALIDATION.md).
 
 Lokale Bündnisse sind implementiert: Gründung mit automatischem Angebot und einmaliger Zahlung aus eigener Stadt, Einladungen/Annahme, eine Mitgliedschaft pro Kommandant, Anführer/Offizier/Mitglied, Führungsübergabe, Austritt/Ausschluss/Auflösung, persistenter interner Chat, Mitteilung und Verwaltungsprotokoll. Acht direkte Hauptbereiche einschließlich mobilem Mehr-Einstieg; die Bedienung aus 18a bleibt erhalten. Mitgliedsstädte verwenden vorhandene Karte/Nachrichten/gewöhnliche Lieferungen. Keine fremden Stadt-/Truppenrechte, Spielboni oder Föderation.
 
-Weltschema 5 enthält den einzigen Bündnisbestand; Spielerschema bleibt 18. Alle älteren Weltmigrationspfade erreichen 5. Gründung/Zahlung/Cooldown/dauerhafter Requestbeleg nutzen gemeinsam das vorhandene Recovery-Journal. Rechte und aktuelle Mitgliedschaften werden bei jeder Aktion erneut geprüft; Verwaltung und Mitteilung haben getrennte Versionen. Vorläufige ENV-Regeln und Nachweise: [ALLIANCES_VALIDATION.md](ALLIANCES_VALIDATION.md). Unterstützung mit fremder Stationierung bleibt separat zu spezifizieren.
+Weltschema 5 enthält den einzigen Bündnisbestand; Spielerschema bleibt 18. Alle älteren Weltmigrationspfade erreichen 5. Gründung/Zahlung/Cooldown/dauerhafter Requestbeleg nutzen gemeinsam das vorhandene Recovery-Journal. Rechte und aktuelle Mitgliedschaften werden bei jeder Aktion erneut geprüft; Verwaltung und Mitteilung haben getrennte Versionen. Vorläufige ENV-Regeln und Nachweise: [ALLIANCES_VALIDATION.md](ALLIANCES_VALIDATION.md). Die stationierte Unterstützung ist als Auftrag 20 spezifiziert.
 
 Bündnisbilder sind als optionale Erweiterung implementiert: aktuelle Anführer/Offiziere laden begrenzte statische Rasterbilder hoch; getrennte Verarbeitung prüft Typ, Größe, Pixel und Metadaten und erzeugt ein 256×256-WebP. Nur aktuelle geprüfte Bilder liegen im autoritativen Weltbestand. Bildversion, Ratelimits, Recovery und Bildkennzeichnung in Profil/Verzeichnis/Einladungen/Navigation/Karte sind integriert. Schema bleibt 5/18. Nachweise und Grenzen: [ALLIANCE_IMAGES_VALIDATION.md](ALLIANCE_IMAGES_VALIDATION.md).
 
@@ -30,11 +53,11 @@ Das frühere Sidebar-Portal und der verpflichtende mobile Aktionen-Dialog sind e
 
 Versorgungshilfe setzt Lieferziel bzw. Verlegequelle richtig. Generaldetails, Rekrutierung, Belohnungszielstadt und Berichts-Kartenlinks liegen im Hauptbereich. Echte Formularentwürfe sind geschützt; Suche/Filter bleiben normale Navigation. Die Kartenkamera wird nur durch bestehende Steuerung oder einen ausdrücklichen Berichtslink bewegt, nicht durch die Feldkarte.
 
-Die Abnahme ist in [UX_REFACTOR_18A_VALIDATION.md](UX_REFACTOR_18A_VALIDATION.md) dokumentiert. Dort sind ausgeführte Browserprüfungen und statisch abgeleitete Wege ausdrücklich getrennt. [UX_REFACTOR_18A.md](UX_REFACTOR_18A.md) bleibt die ursprüngliche Spezifikation; [UI_CONCEPT_16.md](UI_CONCEPT_16.md) Entwicklungshistorie. **Auftrag 19 wurde am 31.10.2026 als nächster Implementierungsauftrag für lokale Bündnisse spezifiziert; noch nicht umgesetzt.**
+Die Abnahme ist in [UX_REFACTOR_18A_VALIDATION.md](UX_REFACTOR_18A_VALIDATION.md) dokumentiert. Dort sind ausgeführte Browserprüfungen und statisch abgeleitete Wege ausdrücklich getrennt. [UX_REFACTOR_18A.md](UX_REFACTOR_18A.md) bleibt die ursprüngliche Spezifikation; [UI_CONCEPT_16.md](UI_CONCEPT_16.md) Entwicklungshistorie. Auftrag 19 wurde anschließend umgesetzt; der aktuelle Stand steht oben.
 
-## Nächster Auftrag 19: Bündnisse innerhalb einer Welt
+## Historische Spezifikation Auftrag 19: Bündnisse innerhalb einer Welt
 
-Am 31.10.2026 nach integriertem UX-Refactoring 18a spezifiziert. **Noch nicht implementiert.** Vollständige Arbeitsanweisung: [CODEX_PROMPT.md](../CODEX_PROMPT.md). Geprüfter Ausgangspunkt ist main cf360426ebf9b38060dcab74faac0b5b2c12e287; der Planungschat hat Quellcode und Dokumentation gelesen, keine Laufzeittests wiederholt.
+Am 31.10.2026 nach integriertem UX-Refactoring 18a spezifiziert. Inzwischen implementiert. [Arbeitsanweisung zu Auftrag 19](https://github.com/bavxhack/War2glory/blob/ea54123d133c0f2f1d275f3134d5985cb4b71bed/CODEX_PROMPT.md). Geprüfter Ausgangspunkt ist main cf360426ebf9b38060dcab74faac0b5b2c12e287; der Planungschat hat Quellcode und Dokumentation gelesen, keine Laufzeittests wiederholt.
 
 ### Spielbarer Ablauf
 
@@ -108,11 +131,12 @@ Codex erstellt nach Umsetzung docs/ALLIANCES_VALIDATION.md mit tatsächlichen Re
 | 4e | Bis fünf eigene Städte, Stadtwechsel, Aufklärung/Eroberung freier Felder und Gründungsgebühr | Als getesteter Prototyp implementiert; vorläufige Balance |
 | 5a | Generalfreie Ressourcenlieferungen und dauerhafte Truppen-/Generalverlegung zwischen eigenen Städten | Als Prototyp implementiert; Nachweise in LOGISTICS_UI_VALIDATION.md |
 | UI 16 | Erkennbare Hauptnavigation, kompakter Stadtkopf, Aktionen vor Statuslisten, mobile Drawer | Implementiert mit Auftrag 16; Konzept und Browsernachweise |
-| 5b | Bündnisse, stationierte Unterstützung und geregelter Tauschhandel innerhalb einer Welt | Bündnisgrundlage in Auftrag 19 spezifiziert; stationierte Unterstützung und Handel folgen separat |
+| 5b | Bündnisse, stationierte Unterstützung und geregelter Tauschhandel innerhalb einer Welt | Bündnisgrundlage umgesetzt; Unterstützung in Auftrag 20 spezifiziert, Handel bleibt geplant |
 | Forschung+ / 17 | Versionierter Forschungskatalog, Bau-, Ausbildungs- und Ladetechnik mit verständlicher Forschungsansicht | Implementiert; vom Nutzer am 19.10.2026 als abgeschlossen bestätigt, Prüfbelege in RESEARCH_EXPANSION_VALIDATION.md |
 | Einstieg / 18 | Einmalige Aufgabenbelohnungen und stadtübergreifende Versorgungsübersicht | Implementiert als Prototyp; Prüfbelege in TASKS_SUPPLY_VALIDATION.md |
 | UI/UX / 18a | Direkte Objektaktionen, zusammenhängende Formulare, automatische Vorschauen und vollständige Aktionswege | Auf main mit PR #25 integriert; tatsächliche Prüfbelege in UX_REFACTOR_18A_VALIDATION.md |
-| Bündnisse / 19 | Lokale Bündnisse, Einladungen, Rollen, interner Chat und bestehende Lieferwege | Am 31.10.2026 spezifiziert; Umsetzung/Prüfung ausstehend |
+| Bündnisse / 19 | Lokale Bündnisse, Einladungen, Rollen, interner Chat und bestehende Lieferwege | Implementiert; Prüfbelege in ALLIANCES_VALIDATION.md und ALLIANCE_OVERVIEW_VALIDATION.md |
+| Gestaltung und Unterstützung / 20 | Alle acht Spielbereiche visuell überarbeiten; zeitweilige Infanteriestationierung bei Verbündeten | Am 30.12.2026 spezifiziert; Umsetzung und Prüfung ausstehend |
 | Ausbau+ | Aufgaben, Stadtwirtschaft, Radar/Verteidigung, taktischer Kampf und weitere Einheiten | Recherchierte Kandidaten, kein unmittelbarer Implementierungsauftrag |
 | 6 | Matrix-Anbindung, Identitätszuordnung, Vertrauensregeln und Spielereignisse zwischen zwei Instanzen | Geplant |
 | 7 | Serverübergreifende Bündnisse und abgegrenzte gemeinsame Gefechte | Geplant |
