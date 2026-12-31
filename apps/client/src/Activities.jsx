@@ -1,3 +1,4 @@
+import {SupportSummary} from "./Support.jsx";
 import { useState } from "react";
 import { Dialog, formatDuration } from "./ui.jsx";
 export function Activities({ state, transport, onClose, context }) {
@@ -62,6 +63,7 @@ export function Activities({ state, transport, onClose, context }) {
       kicker="AKTIVITÄTEN"
       onClose={onClose}
     >
+      <SupportSummary state={state} cityId={city==="all"?null:city}/>
       <label>
         Stadtfilter
         <select

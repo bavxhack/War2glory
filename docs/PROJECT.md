@@ -4,15 +4,13 @@
 
 Ein dauerhaftes Browserstrategiespiel mit eigenständiger Implementierung. Spielcode im Browser und auf dem Server wird in JavaScript geschrieben. HTML und CSS übernehmen Struktur und Darstellung. Jeder soll später eine eigene Instanz betreiben können. Die Teilnahme an einer Föderation bleibt optional. Blockchain und eine zentrale Pflichtregistrierung sind nicht vorgesehen.
 
-## Nächster Auftrag 20: Neue Spielgestaltung und stationierte Bündnisunterstützung
+## Auftrag 20 · Kommandantur und stationierte Unterstützung
 
-Am 30.12.2026 nach bestätigter Umsetzung von Auftrag 19 beauftragt. **Spezifiziert, noch nicht implementiert.** [Vollständiger Auftrag](../CODEX_PROMPT.md). Ausgangspunkt: [main ea54123](https://github.com/bavxhack/War2glory/tree/ea54123d133c0f2f1d275f3134d5985cb4b71bed), Weltschema 5, Spielerschema 18. Die Planung stützt sich auf Repository-Dateien und vorhandene Screenshots, nicht auf neu ausgeführte Spieltests.
+Auf Basis von main b63189c als lokaler Prototyp umgesetzt. Welt 6 erweitert Welt 5 um ein dauerhaftes Einsatzregister. Spielerschema 18 bleibt unverändert. [Auftrag](../CODEX_PROMPT.md) und [Protokoll](WEBSOCKET.md).
 
-### A. Gestaltung des gesamten Spiels
+### A. Gestaltung
 
-Eine gemeinsame Bildsprache für alle acht Bereiche, Anmeldung und Nebenansichten. Zielbild ist eine bespielbare Kommandantur mit räumlichem Stadtplan, Wegen und direkt bedienbaren Grundstücken. Die Illustration und die jeweilige Aufgabe stehen im Mittelpunkt. Ruhige dunkle Grundflächen, warme Akzente, klare Schrift und eigene einheitliche Symbole ersetzen konkurrierende Rahmen und gleichförmige grüne Kacheln. Die räumliche Weltkarte mit Windrose, direkte Aktionen aus 18a und die vorhandenen Bündnisbilder bleiben erhalten.
-
-Preis, Dauer, Wirkung und Aktion stehen zusammen. Nullboni, doppelte Ortsangaben und lange Standarderklärungen aus der Hauptansicht entfernen. Mobil eigenständig gestalten, keine verdeckten Aktionen. Stadt zuerst als Referenz umsetzen, visuell prüfen und den Entwurf auf sämtliche Ansichten übertragen. Vergleichbare Vorher-/Nachher-Bilder für Stadt, Weltkarte, Logistik und Bündnis auf Desktop und Mobil sowie ergänzende Ansichten und Bedienprüfungen in docs/DESIGN_20_VALIDATION.md dokumentieren.
+Alle acht Bereiche teilen Farben, Schrift, eigene Symbole und eine kompakte Navigation. Der Stadtplan verankert die Stufenbilder an stabilen Grundstücken, mobil werden kompakte Zeilen verwendet. [Bildvergleiche, Bedienprüfungen und Grenzen](DESIGN_20_VALIDATION.md).
 
 ### B. Stationierte Unterstützung
 
@@ -25,7 +23,7 @@ Ein Verbündeter kann vorübergehend eigene Infanterie eines anderen Mitglieds a
 - Eigentümer ruft zurück oder Gastgeber schickt zurück. Bei Ablauf und Wegfall der Mitgliedschaft automatisch heim. Auf der Hinreise bedeutet das direkte Umkehr bei Ankunft ohne Stationierung. Eine begonnene Rückreise läuft genau einmal weiter. Erneuter Beitritt reaktiviert nichts.
 - Neue Unterstützung von bisherigen Lieferungen und permanenter Verlegung trennen. Keine fremde Verlegung, kein Zugriff der Bündnisleitung auf Kontingente. Nur die beiden Beteiligten sehen die notwendigen Auftragsdetails. Private Stadtbestände, Berichte und andere Gruppen bleiben geschützt.
 
-Die Umsetzung benötigt konsistente Bestände, Zeitabrechnung, Wiederholungsbelege und Journal-Recovery über beteiligte Spieler und Welt. Das Einsatzregister muss auch bei Bündnisauflösung erhalten bleiben. Schemata nur bei tatsächlich veränderter Speicherung migrieren. Codex dokumentiert ausgeführte Mehrspieler-, Offline-, Hunger-, Öl-, Abbruch- und Wiederanlaufprüfungen in docs/ALLIANCE_SUPPORT_VALIDATION.md. Handel, gemeinsame Angriffe, PvP und Matrix folgen separat.
+Das Register bleibt nach Auflösung erhalten. [Prüfprotokoll zu Zuständen, Speicherung und Ausfällen](ALLIANCE_SUPPORT_VALIDATION.md). Handel, gemeinsame Angriffe, PvP und Matrix bleiben offen.
 
 ## Aktueller Stand: Auftrag 19
 
@@ -131,12 +129,12 @@ Codex erstellt nach Umsetzung docs/ALLIANCES_VALIDATION.md mit tatsächlichen Re
 | 4e | Bis fünf eigene Städte, Stadtwechsel, Aufklärung/Eroberung freier Felder und Gründungsgebühr | Als getesteter Prototyp implementiert; vorläufige Balance |
 | 5a | Generalfreie Ressourcenlieferungen und dauerhafte Truppen-/Generalverlegung zwischen eigenen Städten | Als Prototyp implementiert; Nachweise in LOGISTICS_UI_VALIDATION.md |
 | UI 16 | Erkennbare Hauptnavigation, kompakter Stadtkopf, Aktionen vor Statuslisten, mobile Drawer | Implementiert mit Auftrag 16; Konzept und Browsernachweise |
-| 5b | Bündnisse, stationierte Unterstützung und geregelter Tauschhandel innerhalb einer Welt | Bündnisgrundlage umgesetzt; Unterstützung in Auftrag 20 spezifiziert, Handel bleibt geplant |
+| 5b | Bündnisse, stationierte Unterstützung und geregelter Tauschhandel innerhalb einer Welt | Bündnisgrundlage umgesetzt; Unterstützung als Prototyp umgesetzt, Handel bleibt geplant |
 | Forschung+ / 17 | Versionierter Forschungskatalog, Bau-, Ausbildungs- und Ladetechnik mit verständlicher Forschungsansicht | Implementiert; vom Nutzer am 19.10.2026 als abgeschlossen bestätigt, Prüfbelege in RESEARCH_EXPANSION_VALIDATION.md |
 | Einstieg / 18 | Einmalige Aufgabenbelohnungen und stadtübergreifende Versorgungsübersicht | Implementiert als Prototyp; Prüfbelege in TASKS_SUPPLY_VALIDATION.md |
 | UI/UX / 18a | Direkte Objektaktionen, zusammenhängende Formulare, automatische Vorschauen und vollständige Aktionswege | Auf main mit PR #25 integriert; tatsächliche Prüfbelege in UX_REFACTOR_18A_VALIDATION.md |
 | Bündnisse / 19 | Lokale Bündnisse, Einladungen, Rollen, interner Chat und bestehende Lieferwege | Implementiert; Prüfbelege in ALLIANCES_VALIDATION.md und ALLIANCE_OVERVIEW_VALIDATION.md |
-| Gestaltung und Unterstützung / 20 | Alle acht Spielbereiche visuell überarbeiten; zeitweilige Infanteriestationierung bei Verbündeten | Am 30.12.2026 spezifiziert; Umsetzung und Prüfung ausstehend |
+| Gestaltung und Unterstützung / 20 | Alle acht Spielbereiche visuell überarbeiten; zeitweilige Infanteriestationierung bei Verbündeten | Prototyp umgesetzt, Prüfberichte oben |
 | Ausbau+ | Aufgaben, Stadtwirtschaft, Radar/Verteidigung, taktischer Kampf und weitere Einheiten | Recherchierte Kandidaten, kein unmittelbarer Implementierungsauftrag |
 | 6 | Matrix-Anbindung, Identitätszuordnung, Vertrauensregeln und Spielereignisse zwischen zwei Instanzen | Geplant |
 | 7 | Serverübergreifende Bündnisse und abgegrenzte gemeinsame Gefechte | Geplant |

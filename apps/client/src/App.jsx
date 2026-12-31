@@ -753,7 +753,7 @@ function GameScreen({ transport, snapshot }) {
                   {view === "alliance" && (
                     <AllianceView state={state} transport={transport} connected={snapshot.status === "connected" && !snapshot.reconciling}
                       revision={snapshot.allianceRevision ?? 0}
-                      onDelivery={city => prepareLogistics({ mode: 'delivery', targetCityId: city.id })}
+                      onDelivery={(city,mode='delivery') => prepareLogistics({ mode, targetCityId: city.id })}
                       onMessage={name => { setSource(name); navigate('mail'); }}
                       onMap={city => { setMapFocus({ x: city.x, y: city.y, key: Date.now() }); navigate('world'); }} />
                   )}

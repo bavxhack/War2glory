@@ -64,9 +64,9 @@ test('Recovery: Journal-/Welt-/Spielerwrite-Fehler, keine Phantomgründung, nach
     assert.equal(!!retry.duplicate,stage!=='journal');await f.restart();assert.equal(f.storage().world.alliances.items.length,1);
   }
 });
-test('Migration 4→5 bewahrt Karte, Spieler und Missionen; beschädigte Rollen werden abgelehnt',async t=>{
+test('Migration 4→6 bewahrt Karte, Spieler und Missionen; beschädigte Rollen werden abgelehnt',async t=>{
   const f=await fixture(t,{ALLIANCE_CREATE_WOOD:'0',ALLIANCE_CREATE_STONE:'0'});await f.storage().advanceWorld(f.clock());const world=structuredClone(f.storage().world),players=await Promise.all(Object.values(f.peers).map(p=>readFile(f.storage().playerFile(p.playerId),'utf8')));
-  world.schemaVersion=4;delete world.alliances;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,5);assert.deepEqual(f.storage().world.map,world.map);
+  world.schemaVersion=4;delete world.alliances;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,6);assert.deepEqual(f.storage().world.map,world.map);
   assert.deepEqual(await Promise.all(Object.values(f.peers).map(p=>readFile(f.storage().playerFile(p.playerId),'utf8'))),players);
   await f.create('Alpha');const bad=structuredClone(f.storage().world);bad.alliances.items[0].members[0].role='member';await writeFile(f.storage().worldFile,JSON.stringify(bad));await assert.rejects(f.restart(),/Bündnisbestand/);
 });
@@ -106,9 +106,200 @@ test('Unzureichende Ressourcen, zukünftige Lesemarke und deduplizierter Chat na
   assert.equal(membership(f.storage().world,f.peers.Alpha.playerId).alliance.chat.some(c=>c.text==='original'),false);await f.restart();assert.equal((await f.call('Alpha','chat.send',old,'retained-replay')).duplicate,true);assert.equal(membership(f.storage().world,f.peers.Alpha.playerId).alliance.sequence,202);
   ctx=f.ctx('Alpha');await assert.rejects(f.call('Alpha','chat.read',{...ctx,sequence:202}),/Lesemarke/);const page=await f.call('Alpha','chat.list',ctx);assert.ok(Buffer.byteLength(JSON.stringify(page))<16384);await f.call('Alpha','chat.read',{...ctx,sequence:page.items[0].sequence});
 });
-test('Alte Weltschemata 1/2/3 erreichen 5; Migration wird beim zweiten Start nicht wiederholt',async t=>{
+test('Alte Weltschemata 1/2/3 erreichen 6; Migration wird beim zweiten Start nicht wiederholt',async t=>{
   for(const version of [1,2,3]){
     const f=await fixture(t),world=structuredClone(f.storage().world);world.schemaVersion=version;delete world.alliances;
-    if(version===1)delete world.map;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,5);assert.deepEqual(f.storage().world.alliances.items,[]);const map=structuredClone(f.storage().world.map);await f.restart();assert.deepEqual(f.storage().world.map,map);
+    if(version===1)delete world.map;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,6);assert.deepEqual(f.storage().world.alliances.items,[]);const map=structuredClone(f.storage().world.map);await f.restart();assert.deepEqual(f.storage().world.map,map);
   }
+});
+
+import {supportRequest} from '../apps/server/support.js';
+import {supportView} from '../packages/game-core/support.js';
+async function setupSupport(t,env={}) {
+  const f=await fixture(t,{ALLIANCE_CREATE_WOOD:'0',ALLIANCE_CREATE_STONE:'0',SUPPORT_MAX_STATION_HOURS:'1',UPKEEP_INFANTRY_PER_HOUR:'36',...env});
+  await f.create('Alpha');
+  const i=await f.invite('Alpha','Bravo');
+  await f.call('Bravo','invitation.respond',{invitationId:i.id,response:'accept'});
+  const {Alpha:a,Bravo:b}=f.peers;
+  const get=async peer=>f.storage().loadPlayer(peer.playerId);
+  const player=await get(a);
+  player.military.units.infantry=20; player.city.resources.oil=1000;
+  await f.storage().savePlayer(player);
+  const call=(peer,action,p={},requestId=randomUUID())=>f.storage().exclusive(()=>supportRequest(f.storage(),peer,{type:'support.'+action,requestId,payload:{cityId:peer.cityId,...p}},f.clock()));
+  const draft={targetCityId:b.cityId,amount:10};
+  const group=()=>f.storage().world.support.groups.at(-1);
+  const ref=()=>({id:group().id,version:group().version});
+  const advance=at=>{f.setNow(at);return f.storage().advanceWorld(at)};
+  const start=async()=>{
+    await call(a,'offer',draft);await call(b,'accept',{...ref(),upkeep:group().upkeep});
+    await call(a,'start',{...ref(),oil:group().oil});
+  };
+  return {...f,a,b,get,callSupport:call,draft,group,ref,advance,start};
+}
+test('Unterstützung: private Vorschau, getrennte Buchung, Konkurrenz, Replay, Neustart und Heimkehr',async t=>{
+  const {a,b,get,callSupport:call,draft,group,ref,advance,restart,peers,storage,config}=await setupSupport(t);
+  const q=await call(a,'preview',draft);
+  assert.equal(q.upkeep,360);assert.ok(q.oil>0);assert.equal(q.oil,Math.ceil(q.reserveMilli/500));
+  await call(a,'offer',draft);
+  await assert.rejects(call(a,'offer',draft));
+  await assert.rejects(call(peers.Charlie,'accept',{...ref(),upkeep:360}));
+  assert.deepEqual(supportView(storage().world,await get(peers.Charlie),config).orders,[]);
+  await call(b,'accept',{...ref(),upkeep:360});
+  assert.equal((await get(a)).military.units.infantry,20);
+  assert.equal((await get(a)).city.resources.oil,1000);
+  await assert.rejects(call(a,'start',{...ref(),oil:q.oil+1}));
+  const request=randomUUID(),p={...ref(),oil:q.oil};
+  const results=await Promise.allSettled([call(a,'start',p,request),call(a,'start',p),call(b,'reject',ref())]);
+  assert.equal(results.filter(r=>r.status==='fulfilled').length,1);
+  await restart();
+  assert.ok((await call(a,'start',p,request)).duplicate);
+  await assert.rejects(call(a,'start',{...p,oil:1+q.oil},request));
+  assert.equal((await get(a)).city.resources.oil,1000-q.oil);
+  await advance(group().arrivesAt);
+  assert.equal(group().status,'stationed');
+  assert.equal((await get(b)).military.units.infantry,0);
+  assert.equal((await get(b)).military.guests[0].amount,10);
+  assert.ok(!(await readFile(storage().playerFile(b.playerId),'utf8')).includes('"guests"'));
+  await call(b,'sendback',ref());
+  await advance(group().returnsAt);
+  await restart();await advance(group().returnsAt+1);
+  assert.equal((await get(a)).military.units.infantry,20);
+  assert.equal(group().status,'returned');
+});
+test('Unterstützung: Abbruch, Frist, unmittelbare Rückfahrt nach Austritt und automatische Heimkehr offline',async t=>{
+  const {a,b,callSupport:call,call:alliance,draft,group,ref,advance,start,get,ctx}=await setupSupport(t);
+  for(const [who,action,status] of [[a,'cancel','cancelled'],[b,'reject','rejected']]) {
+    await call(a,'offer',draft); await call(who,action,ref()); assert.equal(group().status,status);
+  }
+  await call(a,'offer',draft);await call(b,'accept',{...ref(),upkeep:360});
+  await advance(group().expiresAt);assert.equal(group().status,'expired');
+  await start();await advance(group().autoAt+group().travelMs);assert.equal(group().status,'returned');
+  await start();await alliance('Bravo','leave',ctx('Bravo'));assert.ok(group().direct);
+  await advance(group().arrivesAt+group().travelMs);
+  assert.equal(group().status,'returned');assert.equal(group().stationedAt,undefined);
+  assert.equal((await get(a)).military.units.infantry,20);
+});
+test('Unterstützung: gemeinsamer Hunger beendet Gruppe ohne Geisterreise',async t=>{
+  const {a,b,start,get,group,storage,advance}=await setupSupport(t,{UPKEEP_INFANTRY_PER_HOUR:'36000',SUPPLY_GRACE_SECONDS:'1',SUPPLY_LOSS_INTERVAL_SECONDS:'1',SUPPLY_LOSS_PERCENT:'50'});
+  await start();await advance(group().arrivesAt);
+  const host=await get(b);host.city.resources.food=0;host.military.units.infantry=10;await storage().savePlayer(host);
+  await advance(group().arrivesAt+1000);
+  assert.equal(group().alive,5);assert.equal((await get(b)).military.units.infantry,5);
+  await advance(group().autoAt+group().travelMs);
+  assert.equal(group().status,'lost');assert.equal(group().lostMilli,group().reserveMilli);
+});
+test('Unterstützung: Grenzen, Regelwechsel und exakt ausgeschöpfte Traglast',async t=>{
+  for(const [key,value] of [['SUPPORT_OFFER_TTL_HOURS','169'],['SUPPORT_MAX_STATION_HOURS','0'],['SUPPORT_MAX_STATION_HOURS','1.5']])assert.throws(()=>parseConfiguration({[key]:value}));
+  const {a,b,callSupport:call,group,draft,ref,config,storage,get}=await setupSupport(t);
+  const target=storage().world.map.entities.find(e=>e.id===b.cityId);
+  const origin=storage().world.map.entities.find(e=>e.id===a.cityId);
+  Object.assign(target,{x:origin.x+1,y:origin.y});
+  for(const amount of [0,-1,1.4,10001])await assert.rejects(call(a,'offer',{...draft,amount}));
+  await assert.rejects(call(a,'offer',{...draft,scout:1}));
+  config.logistics.oilMilliPerField.infantry=240;
+  const q=await call(a,'preview',draft);
+  assert.equal(q.oil,5);assert.equal(q.reserveMilli,2400);
+  config.logistics.oilMilliPerField.infantry=10000;
+  assert.equal((await call(a,'preview',draft)).oil,200);
+  config.logistics.oilMilliPerField.infantry++;
+  await assert.rejects(call(a,'preview',draft),/Traglast/);
+  config.logistics.oilMilliPerField.infantry=240;
+  await call(a,'offer',draft);await call(b,'accept',{...ref(),upkeep:360});
+  config.supply.upkeepPerSecond.infantry*=2;
+  await assert.rejects(call(a,'start',{...ref(),oil:5}),/Unterhalt/);
+  config.supply.upkeepPerSecond.infantry/=2;
+  config.logistics.oilMilliPerField.infantry=300;
+  await assert.rejects(call(a,'start',{...ref(),oil:5}),/Ölkosten/);
+  const player=await get(a);player.military.units.infantry=9;await storage().savePlayer(player);
+  await assert.rejects(call(a,'start',{...ref(),oil:6}),/Infanterie/);
+  player.military.units.infantry=10;player.city.resources.oil=5;await storage().savePlayer(player);
+  await assert.rejects(call(a,'start',{...ref(),oil:6}),/Öl/);
+  await call(b,'reject',ref());assert.equal(group().status,'revoked');
+});
+test('Unterstützung: 5→6, Rollenwechsel, Ausschluss, Wiedereintritt und Auflösung',async t=>{
+  const f=await setupSupport(t);
+  const {a,b,get,storage,restart,callSupport:call,draft,ref,group,ctx,advance,start}=f;
+  const world=structuredClone(storage().world);
+  world.schemaVersion=5;delete world.support;
+  await writeFile(storage().worldFile,JSON.stringify(world));await restart();await restart();
+  assert.deepEqual(storage().world.alliances,world.alliances);
+  await call(a,'offer',draft);await call(b,'accept',{...ref(),upkeep:360});
+  const old=ctx('Bravo').membershipId;
+  await f.call('Alpha','role.change',{...ctx('Alpha'),targetMembershipId:old,role:'officer'});
+  assert.equal(group().status,'accepted');
+  await f.call('Alpha','member.remove',{...ctx('Alpha'),targetMembershipId:old});
+  assert.equal(group().status,'cancelled');
+  const i=await f.invite('Alpha','Bravo');
+  await f.call('Bravo','invitation.respond',{invitationId:i.id,response:'accept'});
+  assert.notEqual(ctx('Bravo').membershipId,old);
+  await assert.rejects(call(a,'start',{...ref(),oil:group().oil}));
+  await start();await advance(group().arrivesAt);
+  await f.call('Alpha','member.remove',{...ctx('Alpha'),targetMembershipId:ctx('Bravo').membershipId});
+  assert.equal(group().status,'returning');
+  const at=group().returnsAt;
+  await f.call('Alpha','dissolve',ctx('Alpha'));await restart();
+  assert.equal(group().returnsAt,at);await advance(at);
+  assert.equal((await get(a)).military.units.infantry,20);
+});
+test('Unterstützung: Recovery nach Journal vor Weltwrite an Ankunft und Heimkehr',async t=>{
+  const {start,advance,storage,group,restart,get,a,b}=await setupSupport(t);
+  await start();
+  for(const phase of ['stationed','returned']){
+    const at=phase==='stationed'?group().arrivesAt:group().autoAt+group().travelMs;
+    const file=storage().worldFile;
+    await rename(file,file+'.saved');await mkdir(file);
+    await assert.rejects(advance(at));
+    assert.ok(storage().needsRecovery);
+    await rm(file,{recursive:true});await rename(file+'.saved',file);
+    await restart();await advance(at);
+    assert.equal(group().status,phase);
+    assert.equal((await get(a)).military.units.infantry,phase==='stationed'?10:20);
+    assert.equal((await get(b)).military.guests?.length??0,phase==='stationed'?1:0);
+  }
+});
+test('Unterstützung: Rückruf an Hungergrenze führt nur Überlebende heim und bilanziert Milliöl',async t=>{
+  const f=await setupSupport(t,{UPKEEP_INFANTRY_PER_HOUR:'36000',SUPPLY_GRACE_SECONDS:'1',SUPPLY_LOSS_INTERVAL_SECONDS:'1',SUPPLY_LOSS_PERCENT:'50'});
+  const {a,b,start,get,group,storage,advance,callSupport:call,ref}=f;
+  await start();await advance(group().arrivesAt);
+  const host=await get(b);host.city.resources.food=0;await storage().savePlayer(host);
+  f.setNow(group().arrivesAt+1000);
+  await assert.rejects(call(a,'recall',ref()));
+  assert.equal(group().alive,5);
+  await call(a,'recall',ref());
+  assert.equal(group().remainingMilli,group().reserveMilli/2);
+  await advance(group().returnsAt);
+  assert.equal(group().alive,5);
+  assert.equal(group().remainingMilli,0);
+  assert.equal(group().consumedMilli+group().lostMilli,group().oil*1000);
+});
+test('Unterstützung: zwei Gäste teilen Schonfrist, Offline-Aufholung gleicht Einzelschritten',async t=>{
+  const f=await setupSupport(t,{UPKEEP_INFANTRY_PER_HOUR:'36000',UPKEEP_SCOUT_PER_HOUR:'0',SUPPLY_GRACE_SECONDS:'4',SUPPLY_LOSS_INTERVAL_SECONDS:'2',SUPPLY_LOSS_PERCENT:'10'});
+  const {a,b,start,advance,storage,group,get}=f;
+  await start();await start();
+  await advance(group().arrivesAt-2000);
+  const host=await get(b);
+  host.military.units.infantry=10;host.military.units.scout=30;
+  host.city.resources.food=0;await storage().savePlayer(host);
+  const end=group().autoAt+group().travelMs;
+  const {cp}=await import('node:fs/promises');
+  const copy=await mkdtemp(join(tmpdir(),'guest-copy-'));t.after(()=>rm(copy,{recursive:true,force:true}));
+  await cp(f.dir,copy,{recursive:true});
+  const offline=await new WorldStorage(copy,'test',()=>end,f.config).initialize();
+  await advance(group().arrivesAt);
+  const groups=storage().world.support.groups;
+  const next=(await get(b)).supply.nextLossAt;
+  assert.equal(next,group().arrivesAt+2000);
+  {
+    await advance(next);
+    const count=groups.reduce((sum,g)=>sum+g.alive,0)+(await get(b)).military.units.infantry;
+    assert.equal(count,27);assert.deepEqual(groups.map(g=>g.alive),[9,9]);
+  }
+  await advance(end);
+  assert.deepEqual(groups,offline.world.support.groups);
+  for(const peer of [a,b]){
+    const p=await get(peer),o=await offline.loadPlayer(peer.playerId);
+    assert.deepEqual(p.military.units,o.military.units);
+    assert.equal(p.city.resources.food,o.city.resources.food);
+  }
+  assert.equal((await get(b)).military.units.scout,30);
 });

@@ -6,6 +6,14 @@ Repository: https://github.com/bavxhack/War2glory
 
 **Weiterentwicklung mit Codex:** Der Startauftrag steht in [CODEX_PROMPT.md](CODEX_PROMPT.md). Projektregeln stehen in [AGENTS.md](AGENTS.md).
 
+## Kommandantur und Unterstützung
+
+Die [Bildvergleiche](docs/DESIGN_20_VALIDATION.md) zeigen Stadt, Karte, Logistik und Bündnis. Ausbau erfolgt direkt am Grundstück. Preise und Bauzeit bleiben sichtbar, Details und Abriss liegen unter **Mehr**.
+
+Unter **Bündnis → Mitglieder** eine andere Mitgliedsstadt auswählen und **Unterstützung anbieten**. Auch Feldkarte und **Logistik → Unterstützung** öffnen die Planung. Der Gastgeber prüft die Nahrungsbilanz und erlaubt die Aufnahme. Der Absender bezahlt erst beim Entsenden das Öl für beide Wege. Stationierte Infanterie gehört weiterhin dem Absender. Beide Seiten können die Rückreise veranlassen. Hunger kann Gäste töten. Der Abschlussbericht steht in der Postbox. Keine Verteidigungswirkung, kein Handel oder PvP.
+
+Welt 6 führt das [Einsatzregister](docs/ALLIANCE_SUPPORT_VALIDATION.md), Spieler bleiben bei Schema 18. Vor dem ersten Start das gesamte Weltverzeichnis einschließlich eines etwaigen Journals sichern. Ein älterer Server kann Welt 6 nicht laden.
+
 ## Direkte Bedienung (Zwischenauftrag 18a)
 
 Gebäudekarten bieten Ausbau und Baukatalog direkt an; Universität und Ausbildungsgebäude öffnen die passende Planung. Forschung, Einsätze, Rekrutierung, XP-Kauf, Verteilung und Transporte laden vorhandene Servervorschauen automatisch. Preise, Quelle/Ziel und der bewusste Start liegen zusammen. Es gibt keinen verpflichtenden allgemeinen Aktionen-Dialog mehr.
@@ -20,7 +28,7 @@ Die Bündnisoberfläche gliedert sich in Übersicht, Mitglieder, Chat, Verwaltun
 
 **Bündnis** ist der achte Hauptbereich (mobil unter „Mehr“). Aus einer ausdrücklich gewählten eigenen Stadt gründen, Kommandanten einladen, Einladung annehmen, intern chatten und Mitgliedsstädte im bestehenden Lieferformular versorgen. Anführer/Offiziere verwalten Einladungen, Beschreibung und interne Mitteilung; nur der Anführer ändert Rollen und überträgt die Führung. Auflösung nur durch den letzten Anführer. Mitgliedschaft gilt für den Kommandanten und alle seine Städte, ohne fremde Eigentumsrechte oder Spielboni.
 
-Welt **5**, Spieler weiterhin **18**. Autoritativer Bündnisbestand im Weltspielstand, gemeinsame Journaltransaktion für Gründung und einmalige Stadtzahlung. Eigene vorläufige Standards: 1000 Holz/1000 Stein, 20 Mitglieder, Einladungen 168 Stunden. `ALLIANCE_CREATE_WOOD`, `ALLIANCE_CREATE_STONE`, `ALLIANCE_MAX_MEMBERS`, `ALLIANCE_INVITE_TTL_HOURS` sind zentral validiert und über Compose konfigurierbar. Bestehende Mitgliederlimits/Einladungstermine bleiben unverändert. Chat letzte 200 Beiträge, Verwaltungsprotokoll letzte 100; normale Wiederholungsbelege 30 Tage, Gründungsbelege dauerhaft. Keine Unterstützungstruppen oder Föderation.
+Mit Auftrag 19 galt Welt **5**, Spieler weiterhin **18**. Autoritativer Bündnisbestand im Weltspielstand, gemeinsame Journaltransaktion für Gründung und einmalige Stadtzahlung. Eigene vorläufige Standards: 1000 Holz/1000 Stein, 20 Mitglieder, Einladungen 168 Stunden. `ALLIANCE_CREATE_WOOD`, `ALLIANCE_CREATE_STONE`, `ALLIANCE_MAX_MEMBERS`, `ALLIANCE_INVITE_TTL_HOURS` sind zentral validiert und über Compose konfigurierbar. Bestehende Mitgliederlimits/Einladungstermine bleiben unverändert. Chat letzte 200 Beiträge, Verwaltungsprotokoll letzte 100; normale Wiederholungsbelege 30 Tage, Gründungsbelege dauerhaft. Keine Unterstützungstruppen oder Föderation.
 
 Anführer und Offiziere können in der Bündnisverwaltung ein Bild hochladen oder entfernen. Es erscheint im Profil, Verzeichnis, an Einladungen, in der Navigation und bei Bündnisstädten auf der Karte. Erlaubt sind statische PNG/JPEG/WebP bis 2 MiB und 2048×2048 Pixel; der Server prüft und erzeugt ein 256×256-WebP ohne Originalmetadaten. Rechte, Versionen, dauerhafte Versuchsgrenzen sowie begrenzte Upload- und Decoderressourcen schützen die Verarbeitung. Details und tatsächliche Tests: [ALLIANCE_IMAGES_VALIDATION.md](docs/ALLIANCE_IMAGES_VALIDATION.md).
 
@@ -32,7 +40,7 @@ Unter **Stadt → Aufgaben** stehen neun einmalige Einführungsaufgaben und drei
 
 **Stadt → Alle Städte** zeigt getrennte Nahrungslager, Produktion, Truppenunterhalt und Netto pro Stunde sowie Schonfrist, Verlustwelle und Erholung je Stadt. Die Prognose gilt bei unveränderten Raten; ein Überschuss versorgt andere Städte nicht automatisch. Direkthilfe öffnet bestehende Bau-, Bürgermeister-, Liefer- und Verlegungsansichten. Lieferhilfe öffnet das Formular mit der betroffenen Stadt als Ziel; die Ausgangsstadt steht ausdrücklich im Formular. Es wird nichts automatisch versendet.
 
-Auftrag 18 führte **Spielerschema 18 / Weltschema 4** ein; aktuell gilt Welt 5 (Bündnisse), neun Forschungen und isometrische Weltkarte mit Windrose. Migration 17 → 18 übernimmt belegbare Zustandsziele und gespeicherte Rückkehr-/Lieferbelege. Ohne Ausbildungsbelege zählt Ausbildung erst ab Aktivierung; Truppenbestände werden nicht als historische Ausbildung gewertet. Aufgaben und dauerhafte Abholbelege überstehen Stadtwechsel, Offline-Abrechnung und Neustarts. Bestehende Abschnitte zu früheren Schemata dokumentieren die Entwicklungsgeschichte. Aktueller Unterhalt betrifft ausschließlich stationierte Truppen nach dem gespeicherten Regelsatz.
+Auftrag 18 führte **Spielerschema 18 / Weltschema 4** ein; aktuell gilt Welt 6 (Bündnisse und Unterstützung), neun Forschungen und isometrische Weltkarte mit Windrose. Migration 17 → 18 übernimmt belegbare Zustandsziele und gespeicherte Rückkehr-/Lieferbelege. Ohne Ausbildungsbelege zählt Ausbildung erst ab Aktivierung; Truppenbestände werden nicht als historische Ausbildung gewertet. Aufgaben und dauerhafte Abholbelege überstehen Stadtwechsel, Offline-Abrechnung und Neustarts. Bestehende Abschnitte zu früheren Schemata dokumentieren die Entwicklungsgeschichte. Aktueller Unterhalt betrifft ausschließlich stationierte Truppen nach dem gespeicherten Regelsatz.
 
 Prüfungen und Grenzen: [TASKS_SUPPLY_VALIDATION.md](docs/TASKS_SUPPLY_VALIDATION.md).
 
@@ -42,7 +50,7 @@ Alle acht Gebäudetypen besitzen zehn eigene Bilder für Stufe 1–10: Sägewerk
 
 ## Lieferungen, dauerhafte Verlegung und Spielrahmen (Auftrag 16)
 
-Die Hauptnavigation führt zu Stadt, Weltkarte, Militär, Logistik, Generälen, Forschung und Postbox. Im Kontextpanel stehen Aktionen zuerst; Aktivitäten und Versorgung haben eigene Tabs. Auf kleinen Bildschirmen öffnen sichtbare Menü-/Aktionsbuttons Dialoge. Ressourcen zeigen kompakte Bestände/Kapazitäten und öffnen ihre Details per Klick oder Tastatur. Ungesendete Stadtaktionen werden beim Stadtwechsel ausdrücklich verworfen; die Auswahl bleibt je Tab erhalten.
+Die Hauptnavigation führt zu Stadt, Weltkarte, Militär, Logistik, Generälen, Forschung, Postbox und Bündnis. Aktivitäten öffnen eine eigene Übersicht. Der Nahrungsbestand führt zur Versorgung. Auf kleinen Bildschirmen öffnen sichtbare Menü-/Aktionsbuttons Dialoge. Ressourcen zeigen kompakte Bestände/Kapazitäten und öffnen ihre Details per Klick oder Tastatur. Ungesendete Stadtaktionen werden beim Stadtwechsel ausdrücklich verworfen; die Auswahl bleibt je Tab erhalten.
 
 **Ressourcen liefern:** Andere eigene oder fremde Stadt dieser Welt, mindestens ein LKW, positive Güterladung und optional ein freier General der Ausgangsstadt. Ladung und Hin-/Rückwegöl werden einmalig abgebucht. Am Ziel passende Mengen zustellen; Rest fährt zurück. Nur freiwillige Ölladung wird zugestellt. Keine Reiseversorgung, Kämpfe oder XP. LKWs und Begleiter kommen in ihre Ausgangsstadt zurück.
 
@@ -219,6 +227,17 @@ Bei N lebenden Angreifern, D Verteidigern, Angriffsbonus a und Verteidigungsbonu
 
 Neue Einsätze speichern Boni beim Start. Skillkäufe und Verteilung während eines Einsatzes sind möglich, verändern dessen Kampf jedoch nicht. Alte laufende Missionen behalten `npc-pve-1-provisional`; historische Berichte bleiben unverändert. Traglast, Geschwindigkeit, Unterhalt und Hungerregeln bleiben erhalten. Die Zahlen sind eigene Prototypvorschläge aus Auftrag 10, keine War2Glory-Originalregeln.
 
+
+## Konfiguration der Unterstützung
+
+Prototypwerte in Stunden, einstellbar über Prozessumgebung, `.env` und Compose. Änderungen greifen nach Neustart für neu erstellte Angebote. Bereits gespeicherte Fristen bleiben erhalten.
+
+| Variable | Standard | Ganze Stunden | Beginn |
+|---|---:|---:|---|
+| SUPPORT_OFFER_TTL_HOURS | 24 | 1–168 | Angebot, einschließlich Zusage |
+| SUPPORT_MAX_STATION_HOURS | 72 | 1–720 | Stationierung am Ziel |
+
+Höchstens zehn offene oder zugesagte Angebote pro Absender und pro Zielstadt, eines pro gerichteter Städtepaarung. Für Stationierte gilt die zeitlich wirksame Rate aus `UPKEEP_INFANTRY_PER_HOUR`. Für neue Starts gelten die aktuellen Öl- und Laderegeln. Bei geändertem Unterhalt vor dem Start ist ein neues Angebot erforderlich.
 
 ## Konfiguration und Unterhaltsprüfung (Auftrag 11)
 

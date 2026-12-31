@@ -1,3 +1,5 @@
+import { attachGuests, collectLosses, supportEvents, transitionSupport, validateSupport } from '../../packages/game-core/support.js';
+
 import { validateStoredAllianceImages } from './alliance-image-storage.js';
 import { emptyAlliances, validateAlliances } from '../../packages/game-core/alliances.js';
 import { newTasks, validateTasks, observeTaskCity, observeTaskRecords } from '../../packages/game-core/tasks.js';
@@ -27,6 +29,12 @@ const SESSION_LIFETIME_MS = 30 * 24 * 60 * 60 * 1000;
 async function readJson(file, fallback) {
   try { return JSON.parse(await readFile(file, 'utf8')); }
   catch (error) { if (error.code === 'ENOENT' && fallback !== undefined) return fallback; throw error; }
+}
+
+function storedPlayer(player) {
+  const data=canonicalJSON(player);
+  for(const city of data.cities??[]) delete city.military.guests;
+  return data;
 }
 
 export async function atomicWrite(file, value) {
@@ -92,10 +100,17 @@ export class WorldStorage {
       await atomicWrite(this.worldFile, this.world);
     } else if (this.world.schemaVersion === 3) {
       this.world.schemaVersion = 4; this.world.fields = {}; await this.saveWorld();
-    } else if (![4, WORLD_SCHEMA_VERSION].includes(this.world.schemaVersion) || !this.world.map) {
+    } else if (![4, 5, WORLD_SCHEMA_VERSION].includes(this.world.schemaVersion) || !this.world.map) {
       throw new Error(`Unbekannte Welt-Schemaversion: ${this.world.schemaVersion}.`);
     }
     if (this.world.schemaVersion === 4) { this.world.alliances = emptyAlliances(); this.world.schemaVersion = 5; await this.saveWorld(); }
+    if(this.world.schemaVersion===5) {
+      this.world.support ??= {groups:[],receipts:[]};
+      validateSupport(this.world);
+      this.world.schemaVersion=6;
+      await this.saveWorld();
+    }
+    validateSupport(this.world);
     validateAlliances(this.world); validateStoredAllianceImages(this.world);
     this.world.fields ??= {};
     if (!Number.isFinite(this.world.supplyActivatedAt)) {
@@ -325,9 +340,9 @@ export class WorldStorage {
     normalizeResearch(player.city);
     normalizeOfficers(player);
     if (migrated) await this.savePlayer(player);
-    return player;
+    return attachGuests(this.world,player);
   }
-  savePlayer(player) { return atomicWrite(this.playerFile(player.playerId), canonicalJSON(player)); }
+  savePlayer(player) { return atomicWrite(this.playerFile(player.playerId), storedPlayer(player)); }
   saveWorld() { return atomicWrite(this.worldFile, this.world); }
 
   // Caller holds the world's exclusive queue. Delivery and sender copy share its recovery journal.
@@ -356,14 +371,15 @@ export class WorldStorage {
   nextEventSequence() { return this.world.nextEventSequence++; }
 
   async advanceWorld(now) {
-    if (this.needsRecovery) { await this.#recoverTransaction(); this.world = await readJson(this.worldFile); validateAlliances(this.world); validateStoredAllianceImages(this.world); this.needsRecovery = false; }
+    if (this.needsRecovery) { await this.#recoverTransaction(); this.world = await readJson(this.worldFile); validateAlliances(this.world); validateStoredAllianceImages(this.world); validateSupport(this.world); this.needsRecovery = false; }
     const files = (await readdir(this.playersDirectory)).filter(file => file.endsWith('.json')).sort();
     const players = new Map();
     for (const file of files) {
       const player = await this.loadPlayer(file.slice(0, -5));
       players.set(player.playerId, player);
     }
-    const events = [];
+    const supportBefore=JSON.stringify(this.world.support.groups);
+    const events = supportEvents(this.world,players,now);
     for (const player of players.values()) for (const mission of player.military.missions) {
       if (mission.status === 'outbound' && mission.arrivesAt <= now) events.push({ at: mission.arrivesAt, sequence: mission.eventSequence ?? Number.MAX_SAFE_INTEGER, phase: 'arrival', player, mission });
       if ((mission.status === 'outbound' || mission.status === 'returning') && mission.returnsAt !== null && mission.returnsAt <= now) events.push({ at: mission.returnsAt, sequence: mission.eventSequence ?? Number.MAX_SAFE_INTEGER, phase: 'return', player, mission });
@@ -372,23 +388,39 @@ export class WorldStorage {
     let worldChanged = false;
     const changed = new Set();
     const progressedAt = new Set();
+    const settle = at => {
+      for(const id of progressedAt) {
+        const player=players.get(id);
+        Object.assign(player,settleCities(player,at));
+        collectLosses(this.world,player);
+      }
+      progressedAt.clear();
+    };
     for (const [eventIndex, event] of events.entries()) {
       const { player, mission: scheduledMission, at } = event;
       worldChanged = expireClaims(this.world, at) || worldChanged;
       Object.assign(player, this.advanceSupply(player, at, { deferLossAtEnd: true }));
+      collectLosses(this.world,player);
+      if(event.support) {
+        transitionSupport(this.world,event);
+        changed.add(player.playerId);
+        progressedAt.add(player.playerId);
+        if(events[eventIndex+1]?.at!==at) settle(at);
+        continue;
+      }
       exposeCity(player, scheduledMission.originCityId);
       const mission = player.military.missions.find(candidate => candidate.id === scheduledMission.id);
       if (isCityTransport(mission)) {
         // Discard aliases before changing two cities; both use the same canonical player.
         let sender = canonicalJSON(player), recipient = mission.targetPlayerId === player.playerId ? sender : players.get(mission.targetPlayerId);
         if (recipient && recipient !== sender) recipient = canonicalJSON(this.advanceSupply(recipient, at, { deferLossAtEnd: true }));
+        if(recipient) collectLosses(this.world,recipient);
         finishCityTransport(sender, recipient, mission.id, event.phase, this.world, at);
         Object.assign(player, exposeCity(sender));
         if (recipient && recipient !== sender) { Object.assign(players.get(recipient.playerId), exposeCity(recipient)); changed.add(recipient.playerId); progressedAt.add(recipient.playerId); }
         changed.add(player.playerId); progressedAt.add(player.playerId);
         if (events[eventIndex + 1]?.at !== at) {
-          for (const id of progressedAt) Object.assign(players.get(id), settleCities(players.get(id), at));
-          progressedAt.clear();
+          settle(at);
         }
         continue;
       }
@@ -477,18 +509,19 @@ export class WorldStorage {
       changed.add(player.playerId);
       progressedAt.add(player.playerId);
       if (events[eventIndex + 1]?.at !== at) {
-        for (const id of progressedAt) Object.assign(players.get(id), settleCities(players.get(id), at));
-        progressedAt.clear();
+        settle(at);
       }
     }
     worldChanged = expireClaims(this.world, now) || worldChanged;
     for (const player of players.values()) {
       const before = JSON.stringify(canonicalJSON(player));
       Object.assign(player, this.advanceSupply(player, now));
+      collectLosses(this.world,player);
       syncCandidates(player, now, this.config.officers, randomInt, randomUUID, this.world.officerIntervalHistory);
       if (before !== JSON.stringify(canonicalJSON(player))) changed.add(player.playerId);
     }
     this.incomingTransports = new Map([...players.keys()].map(id => [id, incomingDeliveries(players, id)]));
+    worldChanged ||= supportBefore!==JSON.stringify(this.world.support.groups);
     if (worldChanged || changed.size) await this.#commitTransaction([...changed].map(id => players.get(id)), worldChanged);
     return players;
   }
@@ -496,7 +529,7 @@ export class WorldStorage {
   async commitPlayers(players, worldChanged = false) { return this.#commitTransaction(players, worldChanged); }
 
   async #commitTransaction(players, worldChanged) {
-    const transaction = { id: randomUUID(), world: worldChanged ? this.world : null, players: players.map(canonicalJSON) };
+    const transaction = { id: randomUUID(), world: worldChanged ? this.world : null, players: players.map(storedPlayer) };
     try {
     await atomicWrite(this.journalFile, transaction);
     if (transaction.world) await atomicWrite(this.worldFile, transaction.world);
@@ -575,6 +608,6 @@ function createMap(instanceId, activatedAt = Date.now(), requested = WORLD_CONFI
   return { seed, revision: 1, config, entities };
 }
 
-function createWorld(worldName, activatedAt, config) { const instanceId = randomUUID(); return { schemaVersion: WORLD_SCHEMA_VERSION, alliances: emptyAlliances(), instanceId, worldName, nextEventSequence: 1, map: createMap(instanceId, activatedAt, config) }; }
+function createWorld(worldName, activatedAt, config) { const instanceId = randomUUID(); return { schemaVersion: WORLD_SCHEMA_VERSION, support:{groups:[],receipts:[]}, alliances: emptyAlliances(), instanceId, worldName, nextEventSequence: 1, map: createMap(instanceId, activatedAt, config) }; }
 
 function eventOrder(event) { return event.mission.type === 'conquest' || event.mission.type === 'field-scout' ? `field:${event.mission.id}` : `npc:${String(event.sequence).padStart(18, '0')}:${event.mission.id}`; }

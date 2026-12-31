@@ -1,3 +1,4 @@
+import {SupportSummary} from "./Support.jsx";
 import { useState, useCallback, useRef } from 'react';
 import { Dialog, resourceLabels } from './ui.jsx';
 const number = (n) => n.toLocaleString('de-DE', { maximumFractionDigits: 2 });
@@ -142,6 +143,7 @@ export function CitiesView({ state, onOpen, onHelp }) {
                 {c.name} ({c.x}, {c.y})
                 {c.id === state.cityId ? ' · Aktuell ausgewählt' : ''}
               </h3>
+              <SupportSummary state={state} cityId={c.id}/>
               <button onClick={() => onOpen(c.id)}>
                 Stadt öffnen · {c.name}
               </button>

@@ -3,7 +3,8 @@ import { newCity, commanderScore } from './index.js';
 import { newMilitary } from './military.js';
 import { advanceSupplyHistory, refreshSupplyAt, settleSupplyAt } from './supply.js';
 export const MAX_CITIES = 5;
-const localMilitary = ['units', 'trainingQueue', 'mayorGeneralId'];
+const storedMilitary = ['units', 'trainingQueue', 'mayorGeneralId'];
+const localMilitary = [...storedMilitary, 'guests'];
 export function ownedCity(player, id) {
   const city = player.cities?.find(c => c.id === id);
   if (typeof id !== 'string' || !city) throw new Error('Unbekannte oder fremde cityId.');
@@ -13,19 +14,22 @@ export function cityView(player, id) {
   const city = ownedCity(player, id);
   const { military: local, supply: localSupply, ...economy } = city;
   return { ...player, cityId: id, city: { ...economy, research: { ...player.research, active: player.research.active?.cityId === id ? player.research.active : null } }, supply: city.supply,
-    military: { ...player.military, ...city.military, missions: player.military.missions.filter(m => m.originCityId === id) } };
+    military: { ...player.military, guests: undefined, ...city.military, missions: player.military.missions.filter(m => m.originCityId === id) } };
 }
 export function exposeCity(player, id = player.cityId ?? player.cities?.[0]?.id) {
   const view = cityView(player, id);
   player.cityId = id; player.city = view.city; player.supply = view.supply;
-  for (const key of localMilitary) player.military[key] = view.military[key];
+  for (const key of localMilitary) {
+    if(key==='guests' && !view.military.guests) delete player.military.guests;
+    else player.military[key] = view.military[key];
+  }
   return player;
 }
 export function migrateCities(player, entities = []) {
   if (player.schemaVersion !== 15) return player;
   const id = entities.find(e => e.kind === 'player' && e.playerId === player.playerId)?.id ?? `city-${player.playerId}`;
   const city = player.city; city.id = id;
-  city.military = Object.fromEntries(localMilitary.map(k => [k, player.military[k] ?? (k === 'mayorGeneralId' ? null : undefined)])); if (player.supply !== undefined) city.supply = player.supply;
+  city.military = Object.fromEntries(storedMilitary.map(k => [k, player.military[k] ?? (k === 'mayorGeneralId' ? null : undefined)])); if (player.supply !== undefined) city.supply = player.supply;
   player.research = city.research;
   if (player.research.active) player.research.active.cityId = id;
   for (const mission of player.military.missions) mission.originCityId ??= id;
@@ -39,7 +43,7 @@ export function commitCity(player, view) {
   if (index < 0) throw new Error('Unbekannte oder fremde cityId.');
   const { research, military: unused, supply: unusedSupply, ...city } = view.city;
   city.id = view.cityId;
-  city.military = Object.fromEntries(localMilitary.map(k => [k, view.military[k]])); if (view.supply !== undefined) city.supply = view.supply; else delete city.supply;
+  city.military = Object.fromEntries((view.military.guests ? localMilitary : storedMilitary).map(k => [k, view.military[k]])); if (view.supply !== undefined) city.supply = view.supply; else delete city.supply;
   player.cities[index] = city; player.research.levels = research.levels;
   if (!player.research.active || player.research.active.cityId === view.cityId) player.research.active = research.active ? { ...research.active, cityId: view.cityId } : null;
   player.military = { ...view.military, missions: [...player.military.missions.filter(m => m.originCityId !== view.cityId), ...view.military.missions] };
@@ -86,7 +90,7 @@ export function playerScore(player) {
 }
 export function foundedCity(id, name, now) {
   const city = newCity(now), military = newMilitary('unused'); delete city.research;
-  return { ...city, id, name, resources: { wood: 0, stone: 0, food: 0, oil: 0 }, military: Object.fromEntries(localMilitary.map(k => [k, military[k] ?? (k === 'mayorGeneralId' ? null : undefined)])) };
+  return { ...city, id, name, resources: { wood: 0, stone: 0, food: 0, oil: 0 }, military: Object.fromEntries(storedMilitary.map(k => [k, military[k] ?? (k === 'mayorGeneralId' ? null : undefined)])) };
 }
 
 export function validateCities(player) {

@@ -1,3 +1,5 @@
+import { supportRequest } from './support.js';
+import { supportView } from '../../packages/game-core/support.js';
 import { AllianceImageUploads } from './alliance-image-upload.js';
 import { allianceRequest } from './alliances.js';
 import { allianceSummary } from '../../packages/game-core/alliances.js';
@@ -86,6 +88,7 @@ export function createGameServer({ dataFile, worldDir, worldName = 'alpha', cloc
     const military = current.military;
     return {
       world: { name: storage.world.worldName, instanceId: storage.world.instanceId }, ruleset: RULESET,
+      support: supportView(storage.world,player,storage.config),
       alliance: allianceSummary(storage.world, player.playerId, clock()),
       cityId, cities: player.cities.map(c => ({ id: c.id, name: c.name, ...(() => { const e = storage.world.map.entities.find(e => e.id === c.id); return { x: e?.x, y: e?.y }; })(), resources: c.resources, constructionQueue: c.constructionQueue, inShortage: c.supply?.inShortage ?? false })),
       tasks: { ...taskSnapshot(player), showIntroduction: !!player.tasks.showIntroduction }, cityOverview: cityOverview(player,storage.world.map.entities,current.city.updatedAt),
@@ -191,11 +194,31 @@ export function createGameServer({ dataFile, worldDir, worldName = 'alpha', cloc
         if (payload.accepted) await storage.exclusive(() => notifyAllianceChange(peer, mapRevision));
         return;
       }
+      if(message.type.startsWith('support.')) return await storage.exclusive(async()=>{
+        const result=await supportRequest(storage,peer,message,clock());
+        response(peer,message.type==='support.preview'?message.type:'command.ok',message.requestId,result);
+        if(result.id){
+          const group=storage.world.support.groups.find(g=>g.id===result.id);
+          for(const id of [group.owner,group.host]){
+            const player=await storage.loadPlayer(id);
+            broadcast(id,'city.updated',client=>snapshot(player,client.account,client.cityId));
+          }
+        }
+      });
       if (message.type.startsWith('alliance.')) return await storage.exclusive(async () => {
         const mapRevision = storage.world.map.revision;
+        const before = new Map(storage.world.support.groups.map(g=>[g.id,g.version]));
         const payload = await allianceRequest(storage, peer, message, clock());
         response(peer, message.type.endsWith('.preview') ? message.type : ['alliance.list','alliance.get','alliance.invitations','alliance.chat.list','alliance.events.list'].includes(message.type) ? message.type : 'command.ok', message.requestId, payload);
-        if (payload.accepted) await notifyAllianceChange(peer, mapRevision);
+        if (payload.accepted) {
+          await notifyAllianceChange(peer, mapRevision);
+          const affected=new Set(storage.world.support.groups.filter(g=>before.get(g.id)!==g.version).flatMap(g=>[g.owner,g.host]));
+          affected.delete(peer.playerId);
+          for(const id of affected) {
+            const player=await storage.loadPlayer(id);
+            broadcast(id,'city.updated',client=>snapshot(player,client.account,client.cityId));
+          }
+        }
       });
       if (message.type === 'auth.logout') {
         imageUploads.forget(peer);

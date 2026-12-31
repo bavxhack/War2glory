@@ -179,6 +179,7 @@ function MapDetails({
               >
                 Lieferung planen
               </button>
+              {state.support.targets.some(t=>t.id===entity.id)&&<button onClick={()=>onLogistics({mode:"support",targetCityId:entity.id})}>Unterstützung anbieten</button>}
               {entity.type === "own-city" && (
                 <button
                   disabled={entity.id === state.cityId}

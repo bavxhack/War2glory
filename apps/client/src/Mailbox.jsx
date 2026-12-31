@@ -1,3 +1,4 @@
+import {SupportSummary} from "./Support.jsx";
 import { useDraft } from "./Drafts.jsx";
 import { useEffect, useState } from "react";
 
@@ -418,6 +419,7 @@ export function Mailbox({
       </nav>
       <div className="mail-layout">
         <section className="card mail-list">
+          <SupportSummary state={state} reports/>
           <label>
             Suchen
             <input

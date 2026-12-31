@@ -32,7 +32,8 @@ export function livingUnitGroups(military) {
 
 // Missing scope in saved historical rules explicitly means all living units.
 export function suppliedUnitGroups(military, rules) {
-  return livingUnitGroups(military).filter(group => rules.upkeepScope !== 'stationed' || group.kind === 'stationed');
+  const guests=(military.guests??[]).filter(g=>g.amount>0).map(guest=>({kind:'guest',unit:'infantry',amount:guest.amount,id:'guest:'+guest.id,guest}));
+  return guests.concat(livingUnitGroups(military).filter(group => rules.upkeepScope !== 'stationed' || group.kind === 'stationed'));
 }
 
 function militaryUnitTypes(player) { return player.military.units; }
@@ -78,7 +79,11 @@ function applyLossWave(player, at) {
   for (const { group, loss: amount } of shares) {
     if (!amount) continue;
     losses[group.unit] = (losses[group.unit] ?? 0) + amount;
-    if (group.kind === 'stationed') player.military.units[group.unit] -= amount;
+    if (group.kind === 'guest') {
+      group.guest.amount -= amount;
+      (group.guest.losses ??= []).push({ at, amount });
+    }
+    else if (group.kind === 'stationed') player.military.units[group.unit] -= amount;
     else if (group.mission.units) {
       affectedMissions.add(group.mission);
       group.mission.units[group.unit] -= amount;

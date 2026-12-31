@@ -1,3 +1,4 @@
+import { invalidateSupport,refreshGuests } from '../../packages/game-core/support.js';
 import { allianceImage } from '../../packages/game-core/alliance-images.js';
 import { randomUUID, createHash } from 'node:crypto';
 import { allianceQuote, applyAlliance, membership, alliancePublic, alliancePage, validateAlliances } from '../../packages/game-core/alliances.js';
@@ -8,7 +9,7 @@ const reads = new Set(['alliance.list', 'alliance.get', 'alliance.invitations', 
 const mutations = new Set(['alliance.create', 'alliance.invite', 'alliance.invitation.respond', 'alliance.invitation.revoke', 'alliance.description.update', 'alliance.notice.update', 'alliance.role.change', 'alliance.leadership.transfer', 'alliance.member.remove', 'alliance.leave', 'alliance.dissolve', 'alliance.chat.send', 'alliance.chat.remove', 'alliance.chat.read', 'alliance.image.finish', 'alliance.image.remove']);
 export async function allianceRequest(storage, peer, message, now, preparedImage) {
   // Always in the world's exclusive queue. Recovery precedes reads too.
-  await storage.advanceWorld(now);
+  const advanced=await storage.advanceWorld(now);
   const { type, payload: p, requestId } = message, actor = { id: peer.playerId, name: peer.account.displayName, deliveredSequence: 0 };
   const world = storage.world, own = membership(world, actor.id);
   const rules = storage.config.alliances;
@@ -59,7 +60,7 @@ export async function allianceRequest(storage, peer, message, now, preparedImage
   }
   actor.deliveredSequence = peer.allianceDelivered?.[p.membershipId] ?? 0;
   const result = applyAlliance(next, actor, type, command, now, rules, randomUUID);
-  const players = [];
+  const players = [...invalidateSupport(next,now)].map(id=>refreshGuests(next,advanced.get(id),now));
   if (type === 'alliance.create') {
     const player = await storage.loadPlayer(actor.id); exposeCity(player, ownedCity(player, p.cityId).id);
     for (const key of ['wood','stone']) {

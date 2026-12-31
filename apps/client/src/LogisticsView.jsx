@@ -1,3 +1,4 @@
+import {Support} from "./Support.jsx";
 import { useDraft } from "./Drafts.jsx";
 import { usePreview, previewVersion } from "./usePreview.js";
 import { useRef } from "react";
@@ -55,7 +56,7 @@ export function LogisticsView({
     `${mode}.preview`,
     command,
     previewVersion(state),
-    Boolean(target) &&
+    mode!=="support" && Boolean(target) &&
       Object.values(units).every((n) => Number.isSafeInteger(n) && n >= 0) &&
       Object.values(cargo).every((n) => Number.isSafeInteger(n) && n >= 0),
   );
@@ -80,6 +81,7 @@ export function LogisticsView({
   }
   const modes = [
     ["delivery", "Ressourcen liefern"],
+    ["support", "Unterstützung"],
     ["transfer", "Truppen & Generäle verlegen"],
   ];
   const movements = [
@@ -121,7 +123,7 @@ export function LogisticsView({
           </button>
         ))}
       </nav>
-      <form
+      {mode==="support"?<Support {...{state,transport,connected,targetId,setTarget,onSource,setDirty}}/>:<form
         className="card logistics-form"
         data-draft
         onSubmit={(e) => {
@@ -318,7 +320,7 @@ export function LogisticsView({
             {mode === "delivery" ? "Lieferung starten" : "Verlegung starten"}
           </button>
         </div>
-      </form>
+      </form>}
       <section className="card">
         <h3>Laufende Transporte</h3>
         <div className="logistics-inputs">

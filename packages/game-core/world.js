@@ -1,6 +1,6 @@
 import { allianceImage } from './alliance-images.js';
 import { membership } from './alliances.js';
-export const WORLD_SCHEMA_VERSION = 5;
+export const WORLD_SCHEMA_VERSION = 6;
 export const WORLD_CONFIG = Object.freeze({ width: 24, height: 24, npcCount: 18, maxViewport: 15 });
 export const NPC_RULES = Object.freeze({ version: 'npc-pve-1-provisional', infantryPerDifficulty: 5, rebuildMs: 300_000 });
 

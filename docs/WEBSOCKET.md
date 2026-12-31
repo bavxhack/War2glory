@@ -1,6 +1,6 @@
 # WebSocket-, Konto- und Speicherformat
 
-Aktuell gelten Spielerschema **18**, Weltschema **4** und Transportversion **1**. Stadtunterhalt verwendet den gespeicherten Regelsatz, derzeit ausschließlich stationierte Truppen. Frühere Schemaabschnitte bleiben als Historie erhalten.
+Aktuell gelten Spielerschema **18**, Weltschema **6** und Transportversion **1**. Stadtunterhalt verwendet den gespeicherten Regelsatz, derzeit ausschließlich stationierte Truppen. Frühere Schemaabschnitte bleiben als Historie erhalten.
 
 ## Ergänzung 18a: Aktivitäten und automatische Vorschauen
 
@@ -303,3 +303,22 @@ Seiten: höchstens 20 Einträge sowie 12000 UTF-8-Bytes; Mitgliederprofile klein
 `alliance.image.cancel`: eigene `uploadId`; gibt Reservierung frei. `alliance.image.remove`: Mitgliedschaftskontext plus erwartete `imageVersion`; nur aktuelle Anführer/Offiziere. Veröffentlichung/Entfernung erhöht die unabhängige Bildversion und Kartenrevision, löst die bestehenden Zusammenfassungs-/Kartenpushes aus. Chat oder Beschreibungsänderungen erhöhen die Bildversion nicht.
 
 Öffentliche Profile/Verzeichnis/Einladungen/Kartenzugehörigkeit und die eigene Bündniszusammenfassung ergänzen `image: {url,width:256,height:256}|null`. Profile liefern außerdem `imageVersion`. Keine Binärdaten in WebSocket-Projektionen. Der einzig neue HTTP-Pfad ist der rein lesende, aktuelle WebP-Bildabruf; es gibt keinen HTTP-Upload. Rechte, Limits und Header: [ALLIANCE_IMAGES_VALIDATION.md](ALLIANCE_IMAGES_VALIDATION.md).
+
+## Auftrag 20 · Private Unterstützung
+
+Authentifizierter Spielsocket, Version 1, bestehendes Format mit `type`, `requestId` und `payload`. Alle Anfragen laufen in der exklusiven Weltqueue nach Recovery und Zeitabrechnung. Die Sitzung bestimmt den Akteur. Nur Vorschau und Angebot wählen die eigene Quelle über `cityId`. Für Folgebefehle gilt immer die gespeicherte Route, unabhängig vom aktuellen Stadtwechsel im Tab.
+
+| Typ | Nutzdaten zusätzlich zur Stadt | Wirkung |
+|---|---|---|
+| support.preview | targetCityId, amount | Serverangebot mit Route, Zeit je Strecke, Öl, Unterhalt pro Stunde |
+| support.offer | targetCityId, amount | Private Anfrage ohne Reservierung |
+| support.accept | id, version, upkeep | Gastgeber bestätigt den aktuellen zusätzlichen Stundenbedarf |
+| support.reject | id, version | Gastgeber lehnt ab oder widerruft |
+| support.cancel | id, version | Absender storniert |
+| support.start | id, version, oil | Absender bestätigt aktuellen Gesamtpreis |
+| support.recall | id, version | Absender ruft zurück |
+| support.sendback | id, version | Gastgeber veranlasst dieselbe Rückreise |
+
+Vorschauen antworten mit `support.preview`. Mutationen antworten nach Journalabschluss mit `command.ok` und Einsatz-ID, Fehler mit `command.error`. Der Server speichert pro Akteur und Request-ID einen SHA-256-Fingerprint aus Typ und sortierten Nutzdaten. Dieselbe Anfrage liefert bei Wiederholung `duplicate`, anderer Inhalt erzeugt einen Fehler. Die Einsatzversion schützt auch bei zwei unterschiedlichen Request-IDs. Bei unklarem Ausgang nach Reconnect den neuen Snapshot auswerten, keine automatische Wiederholung mit neuer ID.
+
+`city.snapshot` und `city.updated` liefern unter `support` die zulässigen Zielstädte, die Standardaufenthaltsdauer und ausschließlich eigene aus- oder eingehende Aufträge. Nur der Gastgeber erhält bei offenen Anfragen `net`, `extra` und `promised` für seine eigene Stadt. Die UI berechnet daraus die Prognose. Mitgliederbindungen und Wiederholungsbelege bleiben intern. Beide Beteiligten erhalten Statusänderungen über denselben Socket, auch terminale Einträge für ihre Postbox. Über den Bündnischat, die öffentliche Karte und HTTP werden keine Gruppen verteilt.

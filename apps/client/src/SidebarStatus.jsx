@@ -1,3 +1,4 @@
+import {SupportSummary} from "./Support.jsx";
 import { formatDuration } from './ui.jsx';
 
 const perHour = value => (value * 3600).toLocaleString('de-DE', { maximumFractionDigits: 3 });
@@ -16,11 +17,13 @@ export function SupplyStatus({ state }) {
       <h2 id="supply-heading">Truppenunterhalt</h2>
       <strong className={supply.net < 0 ? 'negative-rate' : 'positive-rate'}>{supply.net >= 0 ? '+' : ''}{perHour(supply.net)}/h</strong>
     </div>
+    <SupportSummary state={state} cityId={state.cityId}/>
     <dl className="supply-breakdown">
       <div><dt>Grundproduktion</dt><dd>+{perHour(supply.baseProduction)}/h</dd></div>
       <div><dt>Forschung</dt><dd>+{perHour(supply.researchProduction)}/h</dd></div>
       <div><dt>Bürgermeister</dt><dd>+{perHour(supply.mayorProduction)}/h</dd></div>
       <div><dt>{supply.unitCounts.infantry} Infanteristen × {perHour(state.supplyRules.upkeepPerSecond.infantry)} Nahrung/h</dt><dd>−{perHour((state.supplyRules.upkeepPerSecond.infantry ?? 0) * supply.unitCounts.infantry)}/h</dd></div>
+      {!!state.military.guests?.length && <div><dt>Davon Gäste</dt><dd>{state.military.guests.reduce((sum,g)=>sum+g.amount,0)} Infanteristen</dd></div>}
       <div><dt>{supply.unitCounts.scout} Späher × {perHour(state.supplyRules.upkeepPerSecond.scout)} Nahrung/h</dt><dd>−{perHour((state.supplyRules.upkeepPerSecond.scout ?? 0) * supply.unitCounts.scout)}/h</dd></div>
       <div><dt>{supply.unitCounts.truck ?? 0} LKW × {perHour(state.supplyRules.upkeepPerSecond.truck ?? 0)} Nahrung/h</dt><dd>−{perHour((state.supplyRules.upkeepPerSecond.truck ?? 0) * (supply.unitCounts.truck ?? 0))}/h</dd></div>
       <div className="supply-total"><dt>Gesamtunterhalt</dt><dd>−{perHour(supply.upkeep)}/h</dd></div>

@@ -1,3 +1,4 @@
+import {SupportSummary} from "./Support.jsx";
 import { useDraft } from "./Drafts.jsx";
 import { useRef, useState } from "react";
 import { BuildingCard } from "./BuildingCard.jsx";
@@ -182,7 +183,7 @@ export function MilitaryView({
         ))}
       </div>
       <section className="card">
-        <h2>Streitkräfte</h2>
+        <h2>Streitkräfte</h2><SupportSummary state={state} cityId={state.cityId}/>
         <div className="unit-visuals">
           {Object.entries(state.units).map(([unit, d]) => {
             const slot = state.city.militarySlots.find(

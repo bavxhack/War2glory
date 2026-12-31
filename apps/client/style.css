@@ -813,3 +813,14 @@ h1,h2,h3 { font-family:"Arial Narrow","Liberation Sans Narrow",system-ui,sans-se
 .alliance-heading .alliance-emblem-fallback small { display:none; }
 .alliance-view .alliance-empty > svg { width:28px; height:28px; color:#b3c5bf; }
 .alliance-members .alliance-section-heading .alliance-help { margin-top:4px; font-size:11px; }
+
+/* Bündnisunterstützung */
+.support,.support-summary { overflow-wrap:anywhere;min-width:0 }
+.support article,.support-summary article { border-top:1px solid #738587;padding:16px 0 }
+.support article button:first-of-type,.support .card button { background:var(--brass);color:var(--base);font-weight:700 }
+.support article h3 { margin:8px 0 }
+.support button { margin:4px 8px 4px 0 }
+.support-summary summary { padding:12px 0; color:var(--brass);cursor:pointer }
+.support-summary p { margin:4px 0 12px }
+.support [role=alert] { color:var(--danger) }
+.logistics-view .view-tabs { flex-wrap:wrap }
