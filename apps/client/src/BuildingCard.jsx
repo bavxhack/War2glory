@@ -93,33 +93,12 @@ export function BuildingCard({
     >
       {slot.building ? (
         <>
-          <BuildingArt type={slot.building} level={slot.level} />
+          <div className="parcel"><BuildingArt type={slot.building} level={slot.level} /></div>
           <h3>
             {definition.label} · Stufe {slot.level}
           </h3>
-          <p>
-            {definition.resource
-              ? `Ausbau erhöht ${resourceLabels[definition.resource]}-Produktion und Lagergrenze.`
-              : slot.building === "university"
-                ? "Höhere Stufen ermöglichen weitere Forschung."
-                : slot.building === "warehouse"
-                  ? "Ausbau erhöht alle Lagergrenzen."
-                  : "Höhere Stufen verkürzen künftige Ausbildung."}
-          </p>
-          {job ? (
-            <p role="status">Stufe {job.level ?? job.targetLevel} eingeplant</p>
-          ) : (
-            quote && (
-              <p>
-                {quoteText(quote)}
-                {quote.capacityAfter && (
-                  <small>
-                    Lager danach: {capacitySummary(quote.capacityAfter)}
-                  </small>
-                )}
-              </p>
-            )
-          )}
+          {job ? <Construction job={job} now={state.serverTime}/> :
+            quote && <p>{quoteText({...quote,researchEffect:null})}</p>}
           {slot.building === "university" && (
             <button onClick={() => onResearch(slot.buildingId)}>
               Forschen
@@ -132,13 +111,13 @@ export function BuildingCard({
                 : "Ausbilden"}
             </button>
           )}
-          <button
+          {!job && <button className="upgrade"
             disabled={busy || Boolean(reason(quote))}
             onClick={() => build(slot.building, quote)}
           >
             Ausbauen · Stufe {quote?.level ?? slot.level}
-          </button>
-          {reason(quote) && <p className="notice">{reason(quote)}</p>}
+          </button>}
+          {!job && reason(quote) && <p className="notice">{reason(quote)}</p>}
           {!!training.length && (
             <p>
               {training.length}/{state.militaryRules.trainingQueueLength}{" "}
@@ -161,6 +140,8 @@ export function BuildingCard({
           )}
           <details>
             <summary>Mehr</summary>
+            {quote?.capacityAfter && <p>Lager danach · {capacitySummary(quote.capacityAfter)}</p>}
+            {quote?.researchEffect?.level > 0 && <p>{quoteText(quote)}</p>}
             <p>
               Grundstück {slot.id} · {state.city.name}.{" "}
               {definition.resource
@@ -177,7 +158,7 @@ export function BuildingCard({
         </>
       ) : (
         <>
-          <span className="empty-mark">+</span>
+          <div className="survey" aria-hidden="true">＋</div>
           <h3>
             Freier {slot.area === "military" ? "Militärbauplatz" : "Bauplatz"}
           </h3>
@@ -228,4 +209,11 @@ export function BuildingCard({
       )}
     </article>
   );
+}
+
+function Construction({job,now}) {
+  const remaining=Math.max(0, job.finishesAt-now);
+  return <div role="status">Stufe {job.level} · {Math.ceil(remaining/1000)} Sek.
+    <progress max={job.durationMs} value={Math.max(0,job.durationMs-remaining)}/>
+  </div>
 }

@@ -17,7 +17,6 @@ export function CityView({
   );
   return (
     <section className="map-panel">
-      <h2>Siedlung · {state.city.name}</h2>
       {initialBuilding && matches.length > 1 && (
         <div>
           <p>{state.buildings[initialBuilding].label} auswählen:</p>

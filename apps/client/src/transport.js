@@ -56,7 +56,7 @@ export class GameTransport {
     }
     if (event.type === 'auth.success') {
       if (event.payload.sessionToken) this.storage?.setItem('strategy.session', event.payload.sessionToken);
-      this.#set({ authenticated: true, error: '' });
+      this.#set({ authenticated: true, message: '', error: '' });
     } else if (event.type === 'auth.required') {
       this.#rejectRequests('Sitzung beendet.');
       this.storage?.removeItem('strategy.session'); this.#pending.clear();

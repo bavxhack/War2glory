@@ -1,3 +1,4 @@
+import {Insignia} from "./Insignia.jsx"
 import { AllianceEmblem } from './AllianceEmblem.jsx';
 import { AllianceView } from "./AllianceView.jsx";
 import { Drafts } from "./Drafts.jsx";
@@ -115,7 +116,6 @@ const hourly = (value) =>
 function Resources({ state, embedded = false }) {
   const [detail, setDetail] = useState(embedded ? "food" : null),
     close = useCallback(() => setDetail(null), []);
-  const icons = { wood: "▰", stone: "◆", food: "●", oil: "◉" };
   return (
     <>
       <section aria-label="Rohstoffe" className="resources">
@@ -128,7 +128,7 @@ function Resources({ state, embedded = false }) {
               key={key}
               onClick={() => setDetail(key)}
             >
-              <span className="resource-icon">{icons[key]}</span>
+              <span className="resource-icon"><Insignia name={key}/></span>
               <span>
                 <span>{resourceLabels[key]}</span>
                 <strong>
@@ -281,14 +281,14 @@ function DemolitionDialog({ preview, state, transport }) {
   );
 }
 const pages = [
-  ["city", "Stadt", "⌂"],
-  ["world", "Weltkarte", "◎"],
-  ["military", "Militär", "⚑"],
-  ["logistics", "Logistik", "↗"],
-  ["generals", "Generäle", "★"],
-  ["research", "Forschung", "◇"],
-  ["mail", "Postbox", "✉"],
-  ["alliance", "Bündnis", "⚑"],
+  ["city", "Stadt"],
+  ["world", "Weltkarte"],
+  ["military", "Militär"],
+  ["logistics", "Logistik"],
+  ["generals", "Generäle"],
+  ["research", "Forschung"],
+  ["mail", "Postbox"],
+  ["alliance", "Bündnis"],
 ];
 export function App({ transport }) {
   const snapshot = useSyncExternalStore(
@@ -444,7 +444,7 @@ function GameScreen({ transport, snapshot }) {
   };
   const navigation = (
     <nav aria-label="Hauptnavigation">
-      {pages.map(([key, name, icon]) => (
+      {pages.map(([key, name]) => (
         <button
           key={key}
           aria-label={
@@ -456,7 +456,7 @@ function GameScreen({ transport, snapshot }) {
           className={view === key ? "active" : ""}
           onClick={() => navigate(key)}
         >
-          <span aria-hidden="true">{key === "alliance" && state.alliance?.image ? <AllianceEmblem image={state.alliance.image}/> : icon}</span>
+          <span aria-hidden="true">{key === "alliance" && state.alliance?.image ? <AllianceEmblem image={state.alliance.image}/> : <Insignia name={key}/>}</span>
           {name}
           {key === "city" && state.tasks?.claimable > 0 && (
             <span className="mail-badge">{state.tasks.claimable}</span>
@@ -483,7 +483,7 @@ function GameScreen({ transport, snapshot }) {
           <aside className="main-navigation">
             <div>
               <span className="kicker">FEDERATED STRATEGY</span>
-              <h2>Navigation</h2>
+              
             </div>
             {navigation}
             <div className="account-status">
@@ -570,7 +570,7 @@ function GameScreen({ transport, snapshot }) {
           </header>
           <div className="workspace-heading">
             <span>
-              {label} · {global ? "Alle Städte" : state.city.name}
+              {label}{global && " · Alle Städte"}
             </span>
             <button onClick={() => setActivities(true)}>Aktivitäten</button>
           </div>
@@ -661,7 +661,7 @@ function GameScreen({ transport, snapshot }) {
                         !localStorage.getItem(
                           `intro.hidden.${state.player.id}`,
                         ) && (
-                          <section className="card">
+                          <section className="objective">
                             <h2>
                               Nächstes Ziel:{" "}
                               {state.tasks.list.find(
