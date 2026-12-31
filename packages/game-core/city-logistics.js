@@ -54,6 +54,12 @@ export function migrateGeneralLocations(player) {
   return player;
 }
 
+export function cityTravel(originEntity, target) {
+  const distanceFields = Math.max(1, Math.ceil(Math.hypot(target.x - originEntity.x, target.y - originEntity.y)));
+  const travelMs = Math.max(MILITARY_RULES.minimumTravelMs, distanceFields * MILITARY_RULES.scoutTravelMsPerField);
+  return { distanceFields, travelMs };
+}
+
 export function cityTransportQuote(previous, command, world, logistics = LOGISTICS_RULES, rules = CITY_LOGISTICS_RULES, now = previous.city.updatedAt) {
   const player = canonicalJSON(previous), origin = ownedCity(player, command.originCityId);
   const view = cityView(player, origin.id), type = command.type;
@@ -85,8 +91,7 @@ export function cityTransportQuote(previous, command, world, logistics = LOGISTI
   const cargo = validateCargo(command.cargo);
   if (type === 'delivery' && !cargoAmount(cargo)) throw new Error('Positive Ressourcenladung benötigt.');
   if (type === 'transfer' && cargoAmount(cargo)) throw new Error('Verlegung unterstützt keine Ressourcenfracht.');
-  const distanceFields = Math.max(1, Math.ceil(Math.hypot(target.x - originEntity.x, target.y - originEntity.y)));
-  const travelMs = Math.max(MILITARY_RULES.minimumTravelMs, distanceFields * MILITARY_RULES.scoutTravelMsPerField);
+  const { distanceFields, travelMs } = cityTravel(originEntity, target);
   const times = missionTimes(now, travelMs, 0), capacity = cargoCapacity(units, logistics.cargoPerUnit);
   let oneWayMilli, totalOil, fuelBudgets;
   if (!amount) {
@@ -143,7 +148,7 @@ export function startCityTransport(previous, command, world, logistics, rules, n
   return exposeCity(player, previous.cityId ?? quote.originCityId);
 }
 
-function store(resources, load, capacities, wholeUnits = true) {
+export function storeCargo(resources, load, capacities, wholeUnits = true) {
   const stored = zero(), remaining = zero();
   for (const k of RESOURCE_ORDER) {
     const free = Math.max(0, capacities[k] - resources[k]);
@@ -177,14 +182,14 @@ export function finishCityTransport(sender, recipient, missionId, phase, world, 
       mission.status = 'completed'; mission.stationedAt = at;
       report(sender, mission, { stationedAt: at, operatingFuel: { loaded: mission.paidOil, burned: mission.paidOil, remaining: 0 } });
     } else {
-      const delivery = target && targetEntity ? store(target.resources, mission.remainingCargo, resourceCapacities({ ...target, research: recipient.research })) : { stored: zero(), remaining: { ...mission.remainingCargo } };
+      const delivery = target && targetEntity ? storeCargo(target.resources, mission.remainingCargo, resourceCapacities({ ...target, research: recipient.research })) : { stored: zero(), remaining: { ...mission.remainingCargo } };
       mission.delivered = delivery.stored; mission.remainingCargo = delivery.remaining; mission.status = 'returning';
       mission.targetUnavailable = !target || !targetEntity;
       if (recipient && recipient.playerId !== sender.playerId && target && targetEntity) report(recipient, mission, { received: delivery.stored, senderName: sender.commanderName, receivedAt: at });
     }
   } else if (phase === 'return' && mission.type === 'delivery' && mission.status === 'returning') {
     const origin = ownedCity(sender, mission.originCityId);
-    const result = store(origin.resources, mission.remainingCargo, resourceCapacities({ ...origin, research: sender.research }), false);
+    const result = storeCargo(origin.resources, mission.remainingCargo, resourceCapacities({ ...origin, research: sender.research }), false);
     for (const [k,n] of Object.entries(mission.units)) origin.military.units[k] += n;
     for (const {id} of mission.generals) {
       const g = sender.military.generals.find(g => g.id === id && g.transitMissionId === mission.id);

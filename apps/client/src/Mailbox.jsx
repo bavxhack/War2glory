@@ -1,3 +1,4 @@
+import { TradeReports } from "./Trade.jsx";
 import {SupportSummary} from "./Support.jsx";
 import { useDraft } from "./Drafts.jsx";
 import { useEffect, useState } from "react";
@@ -420,6 +421,7 @@ export function Mailbox({
       <div className="mail-layout">
         <section className="card mail-list">
           <SupportSummary state={state} reports/>
+          <TradeReports orders={state.trade} />
           <label>
             Suchen
             <input

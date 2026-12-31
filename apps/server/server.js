@@ -1,3 +1,5 @@
+import { tradeRequest } from './trade.js';
+import { tradeView } from '../../packages/game-core/trade.js';
 import { supportRequest } from './support.js';
 import { supportView } from '../../packages/game-core/support.js';
 import { AllianceImageUploads } from './alliance-image-upload.js';
@@ -88,6 +90,7 @@ export function createGameServer({ dataFile, worldDir, worldName = 'alpha', cloc
     const military = current.military;
     return {
       world: { name: storage.world.worldName, instanceId: storage.world.instanceId }, ruleset: RULESET,
+      trade: tradeView(storage.world, player.playerId),
       support: supportView(storage.world,player,storage.config),
       alliance: allianceSummary(storage.world, player.playerId, clock()),
       cityId, cities: player.cities.map(c => ({ id: c.id, name: c.name, ...(() => { const e = storage.world.map.entities.find(e => e.id === c.id); return { x: e?.x, y: e?.y }; })(), resources: c.resources, constructionQueue: c.constructionQueue, inShortage: c.supply?.inShortage ?? false })),
@@ -194,6 +197,20 @@ export function createGameServer({ dataFile, worldDir, worldName = 'alpha', cloc
         if (payload.accepted) await storage.exclusive(() => notifyAllianceChange(peer, mapRevision));
         return;
       }
+      if (message.type.startsWith('trade.')) return await storage.exclusive(async () => {
+        if (message.payload.cityId !== peer.cityId) throw new Error('Wechsle zuerst zur richtigen Handelsstadt.');
+        const result = await tradeRequest(storage, peer, message, clock());
+        const preview = message.type.endsWith('.preview');
+        response(peer, preview ? message.type : 'command.ok', message.requestId, result);
+        if (!preview) {
+          const order = storage.world.trade.orders.find(o => o.id === result.id);
+          for (const {playerId} of order?.route ?? []) {
+            if (!playerConnections.get(playerId)?.size) continue;
+            const player = await storage.loadPlayer(playerId);
+            broadcast(playerId, 'city.updated', c => snapshot(player, c.account, c.cityId));
+          }
+        }
+      });
       if(message.type.startsWith('support.')) return await storage.exclusive(async()=>{
         const result=await supportRequest(storage,peer,message,clock());
         response(peer,message.type==='support.preview'?message.type:'command.ok',message.requestId,result);

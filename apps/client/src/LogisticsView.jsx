@@ -1,3 +1,4 @@
+import { Trade } from "./Trade.jsx";
 import {Support} from "./Support.jsx";
 import { useDraft } from "./Drafts.jsx";
 import { usePreview, previewVersion } from "./usePreview.js";
@@ -12,6 +13,7 @@ export function LogisticsView({
   connected,
   initialDraft,
   onSource,
+  onBack,
 }) {
   const [mode, setMode] = useState(initialDraft?.mode ?? "delivery"),
     [targetId, setTarget] = useState(initialDraft?.targetCityId ?? ""),
@@ -56,7 +58,7 @@ export function LogisticsView({
     `${mode}.preview`,
     command,
     previewVersion(state),
-    mode!=="support" && Boolean(target) &&
+    !["support","trade"].includes(mode) && Boolean(target) &&
       Object.values(units).every((n) => Number.isSafeInteger(n) && n >= 0) &&
       Object.values(cargo).every((n) => Number.isSafeInteger(n) && n >= 0),
   );
@@ -82,6 +84,7 @@ export function LogisticsView({
   const modes = [
     ["delivery", "Ressourcen liefern"],
     ["support", "Unterstützung"],
+    ["trade", "Handel"],
     ["transfer", "Truppen & Generäle verlegen"],
   ];
   const movements = [
@@ -123,7 +126,7 @@ export function LogisticsView({
           </button>
         ))}
       </nav>
-      {mode==="support"?<Support {...{state,transport,connected,targetId,setTarget,onSource,setDirty}}/>:<form
+      {mode==="trade"?<Trade {...{state,transport,connected,targetId,setTarget,onSource,setDirty,onBack}}/>:mode==="support"?<Support {...{state,transport,connected,targetId,setTarget,onSource,setDirty}}/>:<form
         className="card logistics-form"
         data-draft
         onSubmit={(e) => {

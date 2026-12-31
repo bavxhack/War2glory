@@ -1,6 +1,6 @@
 # Auftrag 21: Direkter Tauschhandel mit zwei Konvois
 
-Stand 31.12.2026 · Arbeitsauftrag an Codex · geplant, noch nicht umgesetzt
+Stand 31.12.2026 · Spezifikation für Auftrag 21 · [Umsetzung und Abnahme](docs/TRADE_VALIDATION.md)
 
 Implementiere den folgenden Ablauf vollständig, vom ersten Angebot über die Fahrten bis zur Abrechnung in beiden Städten. Arbeite in kleinen prüfbaren Schritten. Der Auftrag ist erfüllt, wenn zwei echte Spieler auf derselben Welt auch ohne Bündnis handeln können und ein Neustart weder Waren noch LKW verdoppelt.
 

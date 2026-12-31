@@ -16,7 +16,7 @@ Im Mittelpunkt steht der Spielablauf aus Stadtaufbau, Rohstoffwirtschaft und mil
 - **NPC-Einsätze und Truppenversorgung** – NPC-Städte für Nahrung angreifen, Beute zurückbringen und den Nahrungsbedarf stationierter Truppen einplanen.
 - **Logistik und Bündnisse** – Rohstoffe liefern, Truppen zwischen eigenen Städten verlegen und mit Zustimmung Infanterie bei Verbündeten stationieren. Bündnisse bieten Rollen, Nachrichten und einen internen Chat.
 
-PvP zwischen Spielern, Handel und der Austausch zwischen eigenständig betriebenen Servern sind geplant. Die Entwicklungsziele und der jeweilige Funktionsstand stehen im [Projektplan](docs/PROJECT.md).
+PvP zwischen Spielern und der Austausch zwischen eigenständig betriebenen Servern sind geplant. Die Entwicklungsziele und der jeweilige Funktionsstand stehen im [Projektplan](docs/PROJECT.md).
 
 Wer den War2Glory-Klon ausprobieren oder weiterentwickeln möchte, findet die Voraussetzungen, Befehle und Docker-Optionen unter [Starten](#starten).
 
@@ -38,13 +38,24 @@ Wer den War2Glory-Klon ausprobieren oder weiterentwickeln möchte, findet die Vo
 
 Weitere Ansichten und Vorher-Nachher-Vergleiche findest du in der [Design-Dokumentation](docs/DESIGN_20_VALIDATION.md).
 
+## Direkter Tauschhandel
+
+Zwei Kommandanten derselben Welt können ohne Bündnis Holz, Stein, Nahrung und Öl direkt tauschen. Beide Seiten stellen eigene LKW. Erst bei gemeinsamer Ankunft erhält jede Stadt die vereinbarte Gegenware. Passt eine Ladung nicht vollständig ins Lager, kehren beide unvertauscht zurück. Das Betriebsöl ist verbraucht. Übersteigt die Rückladung am Heimatort den freien Lagerplatz, verfällt der Überschuss.
+
+1. Starte die Welt und melde dich in zwei unabhängigen Browsersitzungen mit unterschiedlichen Konten an. Beide Städte brauchen freie LKW, ausreichend Ware und Betriebsöl sowie Platz für die empfangene Ware. LKW werden in der Fahrzeugfabrik ausgebildet.
+2. Öffne in der ersten Sitzung **Logistik → Handel** oder **Handel anbieten** auf der Weltkarte. Wähle die andere Stadt und gib die Mengen ein, etwa 300 Holz gegen 200 Nahrung. Warte auf die eigene Vorschau und wähle **Verbindlich anbieten**. Die Fahrt kann später auch dann starten, wenn du offline bist.
+3. Öffne in der zweiten Sitzung **Logistik → Handel → Eingang** und wechsle bei Bedarf zur Zielstadt. Wähle die eigenen LKW, prüfe die Vorschau und klicke **Annehmen und beide Fahrten starten**.
+4. Verfolge beide Fahrten unter **Unterwegs**. Nach der Heimkehr zeigen die **Handelsberichte** in Logistik und Postbox das Ergebnis, die eigene Rückladung und Verluste.
+
+Die vorläufigen Standardwerte sind `TRADE_OFFER_TTL_HOURS=24` (1–168 Stunden) und `TRADE_MAX_OPEN_PER_PLAYER=10` (1–100). Das Limit gilt für ausgehende Angebote über alle eigenen Städte. Zwischen denselben Kommandanten ist je Richtung ein offenes Angebot möglich. Welt 7 ergänzt das Handelsregister, Spielerschema 18 bleibt gültig. [Tests und Screenshots](docs/TRADE_VALIDATION.md).
+
 ## Kommandantur und Unterstützung
 
 Die [Bildvergleiche](docs/DESIGN_20_VALIDATION.md) zeigen Stadt, Karte, Logistik und Bündnis. Ausbau erfolgt direkt am Grundstück. Preise und Bauzeit bleiben sichtbar, Details und Abriss liegen unter **Mehr**.
 
 Unter **Bündnis → Mitglieder** eine andere Mitgliedsstadt auswählen und **Unterstützung anbieten**. Auch Feldkarte und **Logistik → Unterstützung** öffnen die Planung. Der Gastgeber prüft die Nahrungsbilanz und erlaubt die Aufnahme. Der Absender bezahlt erst beim Entsenden das Öl für beide Wege. Stationierte Infanterie gehört weiterhin dem Absender. Beide Seiten können die Rückreise veranlassen. Hunger kann Gäste töten. Der Abschlussbericht steht in der Postbox. Keine Verteidigungswirkung, kein Handel oder PvP.
 
-Welt 6 führt das [Einsatzregister](docs/ALLIANCE_SUPPORT_VALIDATION.md), Spieler bleiben bei Schema 18. Vor dem ersten Start das gesamte Weltverzeichnis einschließlich eines etwaigen Journals sichern. Ein älterer Server kann Welt 6 nicht laden.
+Seit Welt 6 führt das [Einsatzregister](docs/ALLIANCE_SUPPORT_VALIDATION.md), Spieler bleiben bei Schema 18. Vor dem ersten Start das gesamte Weltverzeichnis einschließlich eines etwaigen Journals sichern. Ein Server ohne Migration auf Welt 7 kann aktuelle Spielstände nicht laden.
 
 ## Direkte Bedienung (Zwischenauftrag 18a)
 
@@ -72,7 +83,7 @@ Unter **Stadt → Aufgaben** stehen neun einmalige Einführungsaufgaben und drei
 
 **Stadt → Alle Städte** zeigt getrennte Nahrungslager, Produktion, Truppenunterhalt und Netto pro Stunde sowie Schonfrist, Verlustwelle und Erholung je Stadt. Die Prognose gilt bei unveränderten Raten; ein Überschuss versorgt andere Städte nicht automatisch. Direkthilfe öffnet bestehende Bau-, Bürgermeister-, Liefer- und Verlegungsansichten. Lieferhilfe öffnet das Formular mit der betroffenen Stadt als Ziel; die Ausgangsstadt steht ausdrücklich im Formular. Es wird nichts automatisch versendet.
 
-Auftrag 18 führte **Spielerschema 18 / Weltschema 4** ein; aktuell gilt Welt 6 (Bündnisse und Unterstützung), neun Forschungen und isometrische Weltkarte mit Windrose. Migration 17 → 18 übernimmt belegbare Zustandsziele und gespeicherte Rückkehr-/Lieferbelege. Ohne Ausbildungsbelege zählt Ausbildung erst ab Aktivierung; Truppenbestände werden nicht als historische Ausbildung gewertet. Aufgaben und dauerhafte Abholbelege überstehen Stadtwechsel, Offline-Abrechnung und Neustarts. Bestehende Abschnitte zu früheren Schemata dokumentieren die Entwicklungsgeschichte. Aktueller Unterhalt betrifft ausschließlich stationierte Truppen nach dem gespeicherten Regelsatz.
+Auftrag 18 führte **Spielerschema 18 / Weltschema 4** ein; aktuell gilt Welt 7 (Bündnisse, Unterstützung und Handel), neun Forschungen und isometrische Weltkarte mit Windrose. Migration 17 → 18 übernimmt belegbare Zustandsziele und gespeicherte Rückkehr-/Lieferbelege. Ohne Ausbildungsbelege zählt Ausbildung erst ab Aktivierung; Truppenbestände werden nicht als historische Ausbildung gewertet. Aufgaben und dauerhafte Abholbelege überstehen Stadtwechsel, Offline-Abrechnung und Neustarts. Bestehende Abschnitte zu früheren Schemata dokumentieren die Entwicklungsgeschichte. Aktueller Unterhalt betrifft ausschließlich stationierte Truppen nach dem gespeicherten Regelsatz.
 
 Prüfungen und Grenzen: [TASKS_SUPPLY_VALIDATION.md](docs/TASKS_SUPPLY_VALIDATION.md).
 

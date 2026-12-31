@@ -447,6 +447,7 @@ function GameScreen({ transport, snapshot }) {
       transport.setMessage(e.message);
     }
   };
+  const tradeIncoming = state.trade?.filter(order => order.side === 1 && order.status === "open").length ?? 0;
   const navigation = (
     <nav aria-label="Hauptnavigation">
       {pages.map(([key, name]) => (
@@ -463,6 +464,7 @@ function GameScreen({ transport, snapshot }) {
         >
           <span aria-hidden="true">{key === "alliance" && state.alliance?.image ? <AllianceEmblem image={state.alliance.image}/> : <Insignia name={key}/>}</span>
           {name}
+          {key === "logistics" && tradeIncoming > 0 && <span className="mail-badge" aria-label="Offene Handelsangebote">{tradeIncoming}</span>}
           {key === "city" && state.tasks?.claimable > 0 && (
             <span className="mail-badge">{state.tasks.claimable}</span>
           )}
@@ -712,8 +714,8 @@ function GameScreen({ transport, snapshot }) {
                       )}
                     </>
                   )}
-                  {view === "world" && (
-                    <WorldView
+                  {(view === "world" || (view === "logistics" && logisticsDraft?.fromMap)) && (
+                    <div className="trade-map-container" hidden={view !== "world"}><WorldView
                       key={state.cityId}
                       state={state}
                       map={snapshot.map}
@@ -726,7 +728,7 @@ function GameScreen({ transport, snapshot }) {
                         setSource(recipient);
                         navigate("mail");
                       }}
-                    />
+                    /></div>
                   )}
                   {view === "military" && (
                     <MilitaryView
@@ -740,6 +742,7 @@ function GameScreen({ transport, snapshot }) {
                   )}
                   {view === "logistics" && (
                     <LogisticsView
+                      onBack={logisticsDraft?.fromMap ? () => navigate("world") : undefined}
                       initialDraft={logisticsDraft}
                       key={`${state.cityId}-${logisticsDraft?.key ?? ""}`}
                       state={state}
@@ -914,6 +917,7 @@ function GameScreen({ transport, snapshot }) {
                 onClick={() => navigate(key)}
               >
                 {name}
+                {key === "logistics" && tradeIncoming > 0 && <span className="mail-badge" aria-label="Offene Handelsangebote">{tradeIncoming}</span>}
               </button>
             ))}
             <button onClick={() => setMenu(true)}>Mehr</button>
