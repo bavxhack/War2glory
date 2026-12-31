@@ -1,8 +1,22 @@
-# Federated Strategy — Arbeitstitel
+# War2Glory-Klon – Open-Source-Browserstrategiespiel
 
-Ein eigenständiges, offenes JavaScript-Strategiespiel, inspiriert vom Wunsch nach einem Spiel im Stil von War2Glory. Langfristiges Ziel: eigene Server betreiben und freiwillig mit anderen Servern zusammenspielen. Dieses Paket ist der erste lokale Entwicklungsprototyp, keine vollständige Nachbildung.
+Dieses Repository entwickelt einen **inoffiziellen War2Glory-Klon**. Ziel ist eine spielbare Nachbildung der Kernmechaniken des Browserspiels War2Glory, die du auf einem eigenen Server betreiben kannst. Die Neuimplementierung in JavaScript entsteht Schritt für Schritt. Sie verwendet eine eigene Oberfläche und eigene Illustrationen. Der Projektcode steht unter der MIT-Lizenz.
 
-Repository: https://github.com/bavxhack/War2glory
+## Wie die War2Glory-Nachbildung entsteht
+
+Im Mittelpunkt steht der Spielablauf aus Stadtaufbau, Rohstoffwirtschaft und militärischer Planung. Du baust Gebäude aus, bildest Truppen aus, entwickelst Generäle und koordinierst deine Städte über eine gemeinsame Weltkarte. Dokumentierte Spielmechaniken und verfügbare Referenzen dienen als Grundlage für die Umsetzung. Wo Originalwerte nicht belegt sind, dokumentiert das Projekt die eigenen Werte als vorläufige Vorschläge. Der aktuelle Stand ist ein spielbarer Entwicklungsprototyp.
+
+## Was bereits spielbar ist
+
+- **Stadtaufbau und Rohstoffe** – Gebäude errichten und ausbauen, Lagerkapazitäten erhöhen und Holz, Stein, Nahrung und Öl verwalten.
+- **Weltkarte und Stadterweiterung** – Die isometrische Karte erkunden, Felder aufklären und weitere Städte gründen.
+- **Truppen, Generäle und Forschung** – Einheiten ausbilden, Generäle mit Erfahrung entwickeln und Technologien an der Universität erforschen.
+- **NPC-Einsätze und Truppenversorgung** – NPC-Städte für Nahrung angreifen, Beute zurückbringen und den Nahrungsbedarf stationierter Truppen einplanen.
+- **Logistik und Bündnisse** – Rohstoffe liefern, Truppen zwischen eigenen Städten verlegen und mit Zustimmung Infanterie bei Verbündeten stationieren. Bündnisse bieten Rollen, Nachrichten und einen internen Chat.
+
+PvP zwischen Spielern, Handel und der Austausch zwischen eigenständig betriebenen Servern sind geplant. Die Entwicklungsziele und der jeweilige Funktionsstand stehen im [Projektplan](docs/PROJECT.md).
+
+Wer den War2Glory-Klon ausprobieren oder weiterentwickeln möchte, findet die Voraussetzungen, Befehle und Docker-Optionen unter [Starten](#starten).
 
 **Weiterentwicklung mit Codex:** Der Startauftrag steht in [CODEX_PROMPT.md](CODEX_PROMPT.md). Projektregeln stehen in [AGENTS.md](AGENTS.md).
 
@@ -213,7 +227,7 @@ Historischer Planungsstand vom 28.09.2026 (inzwischen durch Aufträge 8–11 umg
 
 Wir erweitern jeweils einen spielbaren Ablauf, prüfen ihn und dokumentieren die Regeln. Universität und erste Wirtschafts-/Lagerforschungen sind mit Auftrag 11 implementiert. Auftrag 12 ergänzt Offiziersbewerber und Forschungsleitung; als nächste Etappe folgen weitere Technologien/Freischaltungen. Die Reihenfolge kann nach deinen Prioritäten geändert werden.
 
-Der enthaltene eigene Code steht unter MIT. Der Name ist ein vorläufiger Arbeitstitel. Es werden keine Originalgrafiken, Originaltexte oder Originalquellen von War2Glory mitgeliefert. Eine genaue Funktionsliste und gewünschte Ähnlichkeit stimmen wir anhand deiner Beschreibungen und Referenzen ab.
+Der enthaltene eigene Code steht unter MIT. Das Fanprojekt verwendet eigenen Code, eigene Texte und eigene Grafiken. War2Glory bezeichnet das spielerische Vorbild.
 
 ## General-Skills (Auftrag 10, vorläufiger Regelsatz)
 
