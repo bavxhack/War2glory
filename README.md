@@ -1,6 +1,6 @@
 # War2Glory-Klon – Open-Source-Browserstrategiespiel
 
-![War2Glory-Klon – Ausschnitt der isometrischen Weltkarte](docs/images/war2glory-header.jpg)
+![Illustration einer belagerten Festungsstadt im Abendlicht](docs/images/war2glory-header.jpg)
 
 Dieses Repository entwickelt einen **inoffiziellen War2Glory-Klon**. Ziel ist eine spielbare Nachbildung der Kernmechaniken des Browserspiels War2Glory, die du auf einem eigenen Server betreiben kannst. Die Neuimplementierung in JavaScript entsteht Schritt für Schritt. Sie verwendet eine eigene Oberfläche und eigene Illustrationen. Der Projektcode steht unter der MIT-Lizenz.
 
