@@ -1,3 +1,4 @@
+import {emptyTrade, finishTrade, tradeEvents, validateTrade} from '../../packages/game-core/trade.js';
 import { attachGuests, collectLosses, supportEvents, transitionSupport, validateSupport } from '../../packages/game-core/support.js';
 
 import { validateStoredAllianceImages } from './alliance-image-storage.js';
@@ -100,7 +101,7 @@ export class WorldStorage {
       await atomicWrite(this.worldFile, this.world);
     } else if (this.world.schemaVersion === 3) {
       this.world.schemaVersion = 4; this.world.fields = {}; await this.saveWorld();
-    } else if (![4, 5, WORLD_SCHEMA_VERSION].includes(this.world.schemaVersion) || !this.world.map) {
+    } else if (![4, 5, 6, WORLD_SCHEMA_VERSION].includes(this.world.schemaVersion) || !this.world.map) {
       throw new Error(`Unbekannte Welt-Schemaversion: ${this.world.schemaVersion}.`);
     }
     if (this.world.schemaVersion === 4) { this.world.alliances = emptyAlliances(); this.world.schemaVersion = 5; await this.saveWorld(); }
@@ -111,6 +112,13 @@ export class WorldStorage {
       await this.saveWorld();
     }
     validateSupport(this.world);
+    if (this.world.schemaVersion === 6) {
+      this.world.trade ??= emptyTrade();
+      validateTrade(this.world);
+      this.world.schemaVersion = 7;
+      await this.saveWorld();
+    }
+    validateTrade(this.world);
     validateAlliances(this.world); validateStoredAllianceImages(this.world);
     this.world.fields ??= {};
     if (!Number.isFinite(this.world.supplyActivatedAt)) {
@@ -371,7 +379,7 @@ export class WorldStorage {
   nextEventSequence() { return this.world.nextEventSequence++; }
 
   async advanceWorld(now) {
-    if (this.needsRecovery) { await this.#recoverTransaction(); this.world = await readJson(this.worldFile); validateAlliances(this.world); validateStoredAllianceImages(this.world); validateSupport(this.world); this.needsRecovery = false; }
+    if (this.needsRecovery) { await this.#recoverTransaction(); this.world = await readJson(this.worldFile); validateAlliances(this.world); validateStoredAllianceImages(this.world); validateSupport(this.world); validateTrade(this.world); this.needsRecovery = false; }
     const files = (await readdir(this.playersDirectory)).filter(file => file.endsWith('.json')).sort();
     const players = new Map();
     for (const file of files) {
@@ -379,7 +387,8 @@ export class WorldStorage {
       players.set(player.playerId, player);
     }
     const supportBefore=JSON.stringify(this.world.support.groups);
-    const events = supportEvents(this.world,players,now);
+    const tradeBefore = JSON.stringify(this.world.trade.orders);
+    const events = [...supportEvents(this.world,players,now), ...tradeEvents(this.world,players,now)];
     for (const player of players.values()) for (const mission of player.military.missions) {
       if (mission.status === 'outbound' && mission.arrivesAt <= now) events.push({ at: mission.arrivesAt, sequence: mission.eventSequence ?? Number.MAX_SAFE_INTEGER, phase: 'arrival', player, mission });
       if ((mission.status === 'outbound' || mission.status === 'returning') && mission.returnsAt !== null && mission.returnsAt <= now) events.push({ at: mission.returnsAt, sequence: mission.eventSequence ?? Number.MAX_SAFE_INTEGER, phase: 'return', player, mission });
@@ -401,6 +410,19 @@ export class WorldStorage {
       worldChanged = expireClaims(this.world, at) || worldChanged;
       Object.assign(player, this.advanceSupply(player, at, { deferLossAtEnd: true }));
       collectLosses(this.world,player);
+      if (event.trade) {
+        const other = players.get(scheduledMission.route[1].playerId);
+        Object.assign(other, this.advanceSupply(other, at, { deferLossAtEnd: true }));
+        collectLosses(this.world, other);
+        finishTrade(this.world, players, scheduledMission, event.phase, at);
+        for (const participant of [player, other]) {
+          exposeCity(participant);
+          changed.add(participant.playerId);
+          progressedAt.add(participant.playerId);
+        }
+        if (events[eventIndex+1]?.at !== at) settle(at);
+        continue;
+      }
       if(event.support) {
         transitionSupport(this.world,event);
         changed.add(player.playerId);
@@ -521,6 +543,7 @@ export class WorldStorage {
       if (before !== JSON.stringify(canonicalJSON(player))) changed.add(player.playerId);
     }
     this.incomingTransports = new Map([...players.keys()].map(id => [id, incomingDeliveries(players, id)]));
+    worldChanged ||= tradeBefore !== JSON.stringify(this.world.trade.orders);
     worldChanged ||= supportBefore!==JSON.stringify(this.world.support.groups);
     if (worldChanged || changed.size) await this.#commitTransaction([...changed].map(id => players.get(id)), worldChanged);
     return players;
@@ -608,6 +631,6 @@ function createMap(instanceId, activatedAt = Date.now(), requested = WORLD_CONFI
   return { seed, revision: 1, config, entities };
 }
 
-function createWorld(worldName, activatedAt, config) { const instanceId = randomUUID(); return { schemaVersion: WORLD_SCHEMA_VERSION, support:{groups:[],receipts:[]}, alliances: emptyAlliances(), instanceId, worldName, nextEventSequence: 1, map: createMap(instanceId, activatedAt, config) }; }
+function createWorld(worldName, activatedAt, config) { const instanceId = randomUUID(); return { schemaVersion: WORLD_SCHEMA_VERSION, trade: emptyTrade(), support:{groups:[],receipts:[]}, alliances: emptyAlliances(), instanceId, worldName, nextEventSequence: 1, map: createMap(instanceId, activatedAt, config) }; }
 
 function eventOrder(event) { return event.mission.type === 'conquest' || event.mission.type === 'field-scout' ? `field:${event.mission.id}` : `npc:${String(event.sequence).padStart(18, '0')}:${event.mission.id}`; }

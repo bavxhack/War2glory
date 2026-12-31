@@ -179,6 +179,7 @@ function MapDetails({
               >
                 Lieferung planen
               </button>
+              {entity.type === 'player-city' && <button onClick={() => onLogistics({mode:'trade',targetCityId:entity.id,fromMap:true})}>Handel anbieten</button>}
               {state.support.targets.some(t=>t.id===entity.id)&&<button onClick={()=>onLogistics({mode:"support",targetCityId:entity.id})}>Unterstützung anbieten</button>}
               {entity.type === "own-city" && (
                 <button

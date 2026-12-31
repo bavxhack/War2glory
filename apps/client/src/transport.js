@@ -45,9 +45,12 @@ export class GameTransport {
       return;
     }
     const request = this.#requests.get(event.requestId);
-    if (request && (event.type.startsWith('alliance.') || ['support.preview','training.preview', 'delivery.preview', 'transfer.preview', 'field.scout.preview', 'field.conquest.preview', 'city.found.preview', 'raid.preview', 'scouting.preview', 'general.recruit.preview', 'general.preview', 'research.preview', 'command.ok', 'command.error'].includes(event.type))) {
+    if (request && (event.type.startsWith('alliance.') || ['trade.offer.preview','trade.accept.preview','support.preview','training.preview', 'delivery.preview', 'transfer.preview', 'field.scout.preview', 'field.conquest.preview', 'city.found.preview', 'raid.preview', 'scouting.preview', 'general.recruit.preview', 'general.preview', 'research.preview', 'command.ok', 'command.error'].includes(event.type))) {
       this.#requests.delete(event.requestId);
-      if (event.type === 'command.error') request.reject(new Error(event.payload.message));
+      if (event.type === 'command.error') {
+        request.reject(new Error(event.payload.message));
+        if (request.type.startsWith('trade.')) return;
+      }
       else if (request.cityId && request.cityId !== this.selectedCityId) request.reject(new Error('Stadt wurde gewechselt. Bitte erneut prüfen.'));
       else request.resolve(event.payload);
     }
@@ -109,7 +112,7 @@ export class GameTransport {
   request(type, payload) {
     const id = createRequestId();
     return new Promise((resolve, reject) => {
-      this.#requests.set(id, { resolve, reject, cityId: this.selectedCityId });
+      this.#requests.set(id, { resolve, reject, type, cityId: this.selectedCityId });
       try { this.send(type, payload, id); }
       catch (error) { this.#requests.delete(id); reject(error); }
     });

@@ -1,6 +1,6 @@
 # WebSocket-, Konto- und Speicherformat
 
-Aktuell gelten Spielerschema **18**, Weltschema **6** und Transportversion **1**. Stadtunterhalt verwendet den gespeicherten Regelsatz, derzeit ausschließlich stationierte Truppen. Frühere Schemaabschnitte bleiben als Historie erhalten.
+Aktuell gelten Spielerschema **18**, Weltschema **7** und Transportversion **1**. Stadtunterhalt verwendet den gespeicherten Regelsatz, derzeit ausschließlich stationierte Truppen. Frühere Schemaabschnitte bleiben als Historie erhalten.
 
 ## Ergänzung 18a: Aktivitäten und automatische Vorschauen
 
@@ -322,3 +322,22 @@ Authentifizierter Spielsocket, Version 1, bestehendes Format mit `type`, `reques
 Vorschauen antworten mit `support.preview`. Mutationen antworten nach Journalabschluss mit `command.ok` und Einsatz-ID, Fehler mit `command.error`. Der Server speichert pro Akteur und Request-ID einen SHA-256-Fingerprint aus Typ und sortierten Nutzdaten. Dieselbe Anfrage liefert bei Wiederholung `duplicate`, anderer Inhalt erzeugt einen Fehler. Die Einsatzversion schützt auch bei zwei unterschiedlichen Request-IDs. Bei unklarem Ausgang nach Reconnect den neuen Snapshot auswerten, keine automatische Wiederholung mit neuer ID.
 
 `city.snapshot` und `city.updated` liefern unter `support` die zulässigen Zielstädte, die Standardaufenthaltsdauer und ausschließlich eigene aus- oder eingehende Aufträge. Nur der Gastgeber erhält bei offenen Anfragen `net`, `extra` und `promised` für seine eigene Stadt. Die UI berechnet daraus die Prognose. Mitgliederbindungen und Wiederholungsbelege bleiben intern. Beide Beteiligten erhalten Statusänderungen über denselben Socket, auch terminale Einträge für ihre Postbox. Über den Bündnischat, die öffentliche Karte und HTTP werden keine Gruppen verteilt.
+
+## Auftrag 21 · Privater Direkthandel (Welt 7)
+
+Alle Ereignisse verwenden den bestehenden authentifizierten WebSocket `/game`, Version 1 und eine `requestId`. `cityId` muss der in dieser Sitzung ausgewählten Stadt entsprechen. Die folgende Tabelle nennt die weiteren Felder der Nutzdaten.
+
+| Typ | Weitere Felder | Wirkung |
+|---|---|---|
+| `trade.offer.preview` | `targetCityId, give, receive, truck` | Eigene Fahrtwerte und Bestätigungsschlüssel |
+| `trade.offer` | wie Vorschau plus `confirmation` | Verbindliches Angebot ohne Reservierung |
+| `trade.accept.preview` | `id, version, truck` | Eigene Fahrtwerte und Bestätigungsschlüssel für den Empfänger |
+| `trade.accept` | wie Vorschau plus `confirmation` | Beide Fahrten atomar starten oder ein überholtes Angebot schließen |
+| `trade.withdraw` | `id, version` | Offenes Angebot als Absender zurückziehen |
+| `trade.reject` | `id, version` | Offenes Angebot als Empfänger ablehnen |
+
+Warenobjekte verwenden `wood`, `stone`, `food`, `oil` als sichere nicht negative Ganzzahlen. Der Server berechnet Ladekapazität, Öl und Zeiten, prüft die Besitzverhältnisse und vergleicht den Bestätigungsschlüssel mit dem neu berechneten Vorschauwert. Vorschauen antworten mit dem jeweiligen Vorschautyp. Mutationen antworten mit `command.ok` samt Handels-ID und Status, Fehler mit `command.error`. Bei einem überholten Absenderangebot lautet der Status `obsolete`. Für fremde Bestände gilt eine allgemeine Fehlermeldung. Das zusätzliche Limit liegt bei 24 Handelsanfragen je Spieler in zehn Sekunden und umfasst Vorschauen und mehrere Tabs gemeinsam.
+
+`city.snapshot` und `city.updated` liefern die private Liste `trade` für alle eigenen Städte. Einträge enthalten die vereinbarten Ladungen aus eigener Sicht, Status, Route, Zeiten, eigene Fahrtwerte und den eigenen Abschlussbericht. Bei Abschluss und Wiederverbindung stammen beide Ansichten aus dem Handelsregister. Aktive Aufträge bleiben erhalten. Die Sicht je Spieler enthält bis zu 100 erledigte Einträge. Bei neuen Mutationen räumt der Server ältere Einträge auf und behält Wiederholungsbelege mindestens 30 Tage sowie über die gesamte Dauer aktiver Aufträge.
+
+Welt 7 migriert Welt 6 mit leerem Handelsregister. Welt und beide betroffenen Spieler werden über dasselbe Journal geschrieben. Zeitgleiche Handels- und Transportereignisse werden nach gespeicherter Ereignisfolge verarbeitet. Wirtschaftsfortschritt wird bis zum Ereigniszeitpunkt berechnet und gleichzeitiger Hunger erst nach den Ankünften entschieden.

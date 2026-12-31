@@ -824,3 +824,14 @@ h1,h2,h3 { font-family:"Arial Narrow","Liberation Sans Narrow",system-ui,sans-se
 .support-summary p { margin:4px 0 12px }
 .support [role=alert] { color:var(--danger) }
 .logistics-view .view-tabs { flex-wrap:wrap }
+
+/* Handelsangebote nutzen die vorhandenen Logistikfelder und Kartenflächen. */
+.trade-map-container { height: 100%; min-height: 0; }
+.trade-view .card { margin-block: 0.75rem; }
+.trade-route fieldset { min-width: 0; }
+.trade-route { display: grid; gap: 0.75rem; }
+.trade-reports summary { cursor: pointer; }
+.trade-view { display: flex; flex-direction: column; }
+.trade-view .trade-incoming { order: -1; }
+.trade-quantities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 0.75rem; }
+.trade-quantities label { margin-block: 0.4rem; }

@@ -4,9 +4,9 @@
 
 Ein dauerhaftes Browserstrategiespiel mit eigenständiger Implementierung. Spielcode im Browser und auf dem Server wird in JavaScript geschrieben. HTML und CSS übernehmen Struktur und Darstellung. Jeder soll später eine eigene Instanz betreiben können. Die Teilnahme an einer Föderation bleibt optional. Blockchain und eine zentrale Pflichtregistrierung sind nicht vorgesehen.
 
-## Nächster Auftrag 21: Direkter Tauschhandel
+## Auftrag 21 · Direkter Tauschhandel
 
-Stand 31.12.2026: [Arbeitsauftrag an Codex](../CODEX_PROMPT.md) spezifiziert, noch nicht implementiert. Die Gestaltung und die stationierte Unterstützung aus Auftrag 20 sind auf main integriert. Der nächste spielbare Schritt erweitert die vorhandenen Lieferungen um einen verbindlichen Austausch zwischen zwei Spielern derselben Welt. Ein Bündnis ist dafür nicht nötig.
+Direkter Tauschhandel ist als lokaler Prototyp auf Basis von main b0746d1 implementiert. Welt 7 ergänzt das private Handelsregister, Spielerschema 18 bleibt gültig. Zwei Spieler derselben Welt können ohne Bündnis handeln. [Arbeitsauftrag](../CODEX_PROMPT.md) · [Prüfprotokoll](TRADE_VALIDATION.md).
 
 - Einstieg über Weltkarte oder Logistik → Handel. Zwei konkrete Städte, je eine frei vereinbarte Warenladung und eigene LKW. Keine neue Hauptnavigation. Normale Lieferungen und Verlegungen bleiben eigenständig.
 - Der Absender erlaubt mit dem Angebot den späteren Start zu den bestätigten Bedingungen, auch offline. Bis zur Annahme keine Reservierung. Nur der Empfänger kann annehmen. Bei Annahme beide Seiten erneut prüfen und beide Fahrten zusammen buchen oder keine.
@@ -163,7 +163,7 @@ Auf Basis der Präzisierung vom 09.10.2026 implementiert und getestet: Ölverarb
 
 Stadtunterhalt erfasst ab gespeichertem weltweitem Regelwechsel ausschließlich stationierte Truppen. Reise-Hunger-/Ladungsverluste vergangener Intervalle bleiben erhalten; neue Reisen verbrauchen keine Stadt- oder Beutenahrung. Schema 14 erhält alle früheren Ketten einschließlich Schema-13-Vorarbeit, Porträts und Postbox. Prüfbelege: [LOGISTICS_VALIDATION.md](LOGISTICS_VALIDATION.md). Die nachfolgenden Anforderungsabschnitte bleiben als Spezifikation/Historie erhalten; Implementation ist ein vorläufiger Prototyp im Review.
 
-Kampfflugzeuge, Raketenwerfer und Luftfähigkeiten sind ausschließlich für später vorgemerkt. PvP, Handel und aktive Föderation bleiben geplant.
+Kampfflugzeuge, Raketenwerfer und Luftfähigkeiten sind ausschließlich für später vorgemerkt. PvP und aktive Föderation bleiben geplant. Direkter Handel ist mit Auftrag 21 verfügbar.
 
 ## Implementierungsstand Auftrag 14
 

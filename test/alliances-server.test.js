@@ -64,9 +64,9 @@ test('Recovery: Journal-/Welt-/Spielerwrite-Fehler, keine Phantomgründung, nach
     assert.equal(!!retry.duplicate,stage!=='journal');await f.restart();assert.equal(f.storage().world.alliances.items.length,1);
   }
 });
-test('Migration 4→6 bewahrt Karte, Spieler und Missionen; beschädigte Rollen werden abgelehnt',async t=>{
+test('Migration 4→7 bewahrt Karte, Spieler und Missionen; beschädigte Rollen werden abgelehnt',async t=>{
   const f=await fixture(t,{ALLIANCE_CREATE_WOOD:'0',ALLIANCE_CREATE_STONE:'0'});await f.storage().advanceWorld(f.clock());const world=structuredClone(f.storage().world),players=await Promise.all(Object.values(f.peers).map(p=>readFile(f.storage().playerFile(p.playerId),'utf8')));
-  world.schemaVersion=4;delete world.alliances;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,6);assert.deepEqual(f.storage().world.map,world.map);
+  world.schemaVersion=4;delete world.alliances;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,7);assert.deepEqual(f.storage().world.map,world.map);
   assert.deepEqual(await Promise.all(Object.values(f.peers).map(p=>readFile(f.storage().playerFile(p.playerId),'utf8'))),players);
   await f.create('Alpha');const bad=structuredClone(f.storage().world);bad.alliances.items[0].members[0].role='member';await writeFile(f.storage().worldFile,JSON.stringify(bad));await assert.rejects(f.restart(),/Bündnisbestand/);
 });
@@ -106,10 +106,10 @@ test('Unzureichende Ressourcen, zukünftige Lesemarke und deduplizierter Chat na
   assert.equal(membership(f.storage().world,f.peers.Alpha.playerId).alliance.chat.some(c=>c.text==='original'),false);await f.restart();assert.equal((await f.call('Alpha','chat.send',old,'retained-replay')).duplicate,true);assert.equal(membership(f.storage().world,f.peers.Alpha.playerId).alliance.sequence,202);
   ctx=f.ctx('Alpha');await assert.rejects(f.call('Alpha','chat.read',{...ctx,sequence:202}),/Lesemarke/);const page=await f.call('Alpha','chat.list',ctx);assert.ok(Buffer.byteLength(JSON.stringify(page))<16384);await f.call('Alpha','chat.read',{...ctx,sequence:page.items[0].sequence});
 });
-test('Alte Weltschemata 1/2/3 erreichen 6; Migration wird beim zweiten Start nicht wiederholt',async t=>{
+test('Alte Weltschemata 1/2/3 erreichen 7; Migration wird beim zweiten Start nicht wiederholt',async t=>{
   for(const version of [1,2,3]){
     const f=await fixture(t),world=structuredClone(f.storage().world);world.schemaVersion=version;delete world.alliances;
-    if(version===1)delete world.map;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,6);assert.deepEqual(f.storage().world.alliances.items,[]);const map=structuredClone(f.storage().world.map);await f.restart();assert.deepEqual(f.storage().world.map,map);
+    if(version===1)delete world.map;await writeFile(f.storage().worldFile,JSON.stringify(world));await f.restart();assert.equal(f.storage().world.schemaVersion,7);assert.deepEqual(f.storage().world.alliances.items,[]);const map=structuredClone(f.storage().world.map);await f.restart();assert.deepEqual(f.storage().world.map,map);
   }
 });
 
@@ -302,4 +302,19 @@ test('Unterstützung: zwei Gäste teilen Schonfrist, Offline-Aufholung gleicht E
     assert.equal(p.city.resources.food,o.city.resources.food);
   }
   assert.equal((await get(b)).military.units.scout,30);
+});
+
+test('Migration Welt 6 → 7 erhält eine stationierte Bündnisgruppe', async t => {
+  const f = await setupSupport(t);
+  await f.start();
+  await f.advance(f.group().arrivesAt);
+  const before = structuredClone(f.group());
+  const world = structuredClone(f.storage().world);
+  world.schemaVersion = 6;
+  delete world.trade;
+  await writeFile(f.storage().worldFile, JSON.stringify(world));
+  await f.restart();
+  assert.equal(f.storage().world.schemaVersion, 7);
+  assert.deepEqual(f.group(), before);
+  assert.deepEqual(f.storage().world.trade.orders, []);
 });

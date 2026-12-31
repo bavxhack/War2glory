@@ -10,6 +10,7 @@ import { SUPPLY_RULES } from '../../packages/game-core/supply.js';
 import { OFFICER_RULES } from '../../packages/game-core/officers.js';
 
 const definitions = {
+  TRADE_OFFER_TTL_HOURS:[24,1,168,true], TRADE_MAX_OPEN_PER_PLAYER:[10,1,100,true],
   SUPPORT_OFFER_TTL_HOURS:[24,1,168,true], SUPPORT_MAX_STATION_HOURS:[72,1,720,true],
   ALLIANCE_CREATE_WOOD: [1000, 0, 1000000, true], ALLIANCE_CREATE_STONE: [1000, 0, 1000000, true],
   ALLIANCE_MAX_MEMBERS: [20, 2, 100, true], ALLIANCE_INVITE_TTL_HOURS: [168, 1, 8760, true],
@@ -64,7 +65,7 @@ export function parseConfiguration(env = {}) {
   logistics.researchEffects = research;
   const alliances = { ...ALLIANCE_RULES, wood: numbers.ALLIANCE_CREATE_WOOD, stone: numbers.ALLIANCE_CREATE_STONE, maxMembers: numbers.ALLIANCE_MAX_MEMBERS, inviteTtlMs: numbers.ALLIANCE_INVITE_TTL_HOURS * 3600000 };
   alliances.version = `alliance-1-${createHash("sha256").update(JSON.stringify(alliances)).digest("hex").slice(0,16)}`;
-  return { support:{ttlMs:numbers.SUPPORT_OFFER_TTL_HOURS*3600000,stayMs:numbers.SUPPORT_MAX_STATION_HOURS*3600000}, alliances, research, cityLogistics, settlement, logistics, map: { width: numbers.WORLD_WIDTH, height: numbers.WORLD_HEIGHT, npcCount: numbers.WORLD_NPC_COUNT, maxViewport: 15 }, supply, officers };
+  return { trade:{ttlMs:numbers.TRADE_OFFER_TTL_HOURS*3600000,maxOpen:numbers.TRADE_MAX_OPEN_PER_PLAYER}, support:{ttlMs:numbers.SUPPORT_OFFER_TTL_HOURS*3600000,stayMs:numbers.SUPPORT_MAX_STATION_HOURS*3600000}, alliances, research, cityLogistics, settlement, logistics, map: { width: numbers.WORLD_WIDTH, height: numbers.WORLD_HEIGHT, npcCount: numbers.WORLD_NPC_COUNT, maxViewport: 15 }, supply, officers };
 }
 
 export async function loadConfiguration({ env = {}, file = '.env', cli = {} } = {}) {
