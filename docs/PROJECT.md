@@ -4,9 +4,19 @@
 
 Ein dauerhaftes Browserstrategiespiel mit eigenständiger Implementierung. Spielcode im Browser und auf dem Server wird in JavaScript geschrieben. HTML und CSS übernehmen Struktur und Darstellung. Jeder soll später eine eigene Instanz betreiben können. Die Teilnahme an einer Föderation bleibt optional. Blockchain und eine zentrale Pflichtregistrierung sind nicht vorgesehen.
 
+## Nächster Auftrag 21: Direkter Tauschhandel
+
+Stand 31.12.2026: [Arbeitsauftrag an Codex](../CODEX_PROMPT.md) spezifiziert, noch nicht implementiert. Die Gestaltung und die stationierte Unterstützung aus Auftrag 20 sind auf main integriert. Der nächste spielbare Schritt erweitert die vorhandenen Lieferungen um einen verbindlichen Austausch zwischen zwei Spielern derselben Welt. Ein Bündnis ist dafür nicht nötig.
+
+- Einstieg über Weltkarte oder Logistik → Handel. Zwei konkrete Städte, je eine frei vereinbarte Warenladung und eigene LKW. Keine neue Hauptnavigation. Normale Lieferungen und Verlegungen bleiben eigenständig.
+- Der Absender erlaubt mit dem Angebot den späteren Start zu den bestätigten Bedingungen, auch offline. Bis zur Annahme keine Reservierung. Nur der Empfänger kann annehmen. Bei Annahme beide Seiten erneut prüfen und beide Fahrten zusammen buchen oder keine.
+- Betriebsöl für Hin- und Rückfahrt belegt bei jedem Konvoi zusätzlich zur Handelsware Platz. Beide Lager erhalten die Gegenware erst bei gemeinsamer Ankunft und nur vollständig. Sonst kehren beide Ladungen zurück. Heimüberschuss kann wie bei Lieferungen verfallen. Risiken vor Start anzeigen, Öl vollständig verbrauchen und LKW erst bei Rückkehr freigeben.
+- Privates Handelsregister der Welt, gemeinsame Journalbuchung, gezielte WebSocket-Ereignisse und identische Online- und Offline-Abrechnung. Eigene Vorschläge: 24 Stunden Gültigkeit und höchstens 10 offene ausgehende Angebote pro Spieler, serverseitig konfigurierbar.
+- Abnahme mit zwei Spielern und unberechtigtem Dritten, konkurrierenden Befehlen, Lagerengpass, Neustart und mobiler Bedienung. Öffentlicher Markt, PvP, gemeinsame Angriffe und Föderation bleiben außerhalb des Auftrags.
+
 ## Auftrag 20 · Kommandantur und stationierte Unterstützung
 
-Auf Basis von main b63189c als lokaler Prototyp umgesetzt. Welt 6 erweitert Welt 5 um ein dauerhaftes Einsatzregister. Spielerschema 18 bleibt unverändert. [Auftrag](../CODEX_PROMPT.md) und [Protokoll](WEBSOCKET.md).
+Auf Basis von main b63189c als lokaler Prototyp umgesetzt. Welt 6 erweitert Welt 5 um ein dauerhaftes Einsatzregister. Spielerschema 18 bleibt unverändert. [Auftrag 20 im Git-Verlauf](https://github.com/bavxhack/War2glory/blob/6d00194fd07cef96ad8c890a7bf798b08fe1e249/CODEX_PROMPT.md) und [Protokoll](WEBSOCKET.md).
 
 ### A. Gestaltung
 
@@ -25,7 +35,7 @@ Ein Verbündeter kann vorübergehend eigene Infanterie eines anderen Mitglieds a
 
 Das Register bleibt nach Auflösung erhalten. [Prüfprotokoll zu Zuständen, Speicherung und Ausfällen](ALLIANCE_SUPPORT_VALIDATION.md). Handel, gemeinsame Angriffe, PvP und Matrix bleiben offen.
 
-## Aktueller Stand: Auftrag 19
+## Rückblick: Auftrag 19
 
 Seit 26.11.2026 ist die Bündnisoberfläche als kompakte Übersicht mit eigenen Bereichen für Mitglieder, Chat, Verwaltung und Verzeichnis gegliedert. Entwürfe bleiben beim internen Wechsel erhalten; die Mitgliedervorschau führt zur vollständigen Liste. Backend und Schema 5/18 bleiben unverändert. Nachweise: [ALLIANCE_OVERVIEW_VALIDATION.md](ALLIANCE_OVERVIEW_VALIDATION.md).
 
@@ -129,12 +139,13 @@ Codex erstellt nach Umsetzung docs/ALLIANCES_VALIDATION.md mit tatsächlichen Re
 | 4e | Bis fünf eigene Städte, Stadtwechsel, Aufklärung/Eroberung freier Felder und Gründungsgebühr | Als getesteter Prototyp implementiert; vorläufige Balance |
 | 5a | Generalfreie Ressourcenlieferungen und dauerhafte Truppen-/Generalverlegung zwischen eigenen Städten | Als Prototyp implementiert; Nachweise in LOGISTICS_UI_VALIDATION.md |
 | UI 16 | Erkennbare Hauptnavigation, kompakter Stadtkopf, Aktionen vor Statuslisten, mobile Drawer | Implementiert mit Auftrag 16; Konzept und Browsernachweise |
-| 5b | Bündnisse, stationierte Unterstützung und geregelter Tauschhandel innerhalb einer Welt | Bündnisgrundlage umgesetzt; Unterstützung als Prototyp umgesetzt, Handel bleibt geplant |
+| 5b | Bündnisse, stationierte Unterstützung und geregelter Tauschhandel innerhalb einer Welt | Bündnis und Unterstützung umgesetzt; direkter Tauschhandel in Auftrag 21 spezifiziert |
 | Forschung+ / 17 | Versionierter Forschungskatalog, Bau-, Ausbildungs- und Ladetechnik mit verständlicher Forschungsansicht | Implementiert; vom Nutzer am 19.10.2026 als abgeschlossen bestätigt, Prüfbelege in RESEARCH_EXPANSION_VALIDATION.md |
 | Einstieg / 18 | Einmalige Aufgabenbelohnungen und stadtübergreifende Versorgungsübersicht | Implementiert als Prototyp; Prüfbelege in TASKS_SUPPLY_VALIDATION.md |
 | UI/UX / 18a | Direkte Objektaktionen, zusammenhängende Formulare, automatische Vorschauen und vollständige Aktionswege | Auf main mit PR #25 integriert; tatsächliche Prüfbelege in UX_REFACTOR_18A_VALIDATION.md |
 | Bündnisse / 19 | Lokale Bündnisse, Einladungen, Rollen, interner Chat und bestehende Lieferwege | Implementiert; Prüfbelege in ALLIANCES_VALIDATION.md und ALLIANCE_OVERVIEW_VALIDATION.md |
 | Gestaltung und Unterstützung / 20 | Alle acht Spielbereiche visuell überarbeiten; zeitweilige Infanteriestationierung bei Verbündeten | Prototyp umgesetzt, Prüfberichte oben |
+| Direkter Tauschhandel / 21 | Private Angebote zwischen zwei Spielern, gemeinsamer Start und Austausch mit zwei LKW-Konvois | Spezifiziert, Umsetzung offen |
 | Ausbau+ | Aufgaben, Stadtwirtschaft, Radar/Verteidigung, taktischer Kampf und weitere Einheiten | Recherchierte Kandidaten, kein unmittelbarer Implementierungsauftrag |
 | 6 | Matrix-Anbindung, Identitätszuordnung, Vertrauensregeln und Spielereignisse zwischen zwei Instanzen | Geplant |
 | 7 | Serverübergreifende Bündnisse und abgegrenzte gemeinsame Gefechte | Geplant |
