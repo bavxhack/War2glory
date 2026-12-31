@@ -1,5 +1,7 @@
 # War2Glory-Klon – Open-Source-Browserstrategiespiel
 
+![War2Glory-Klon – Ausschnitt der isometrischen Weltkarte](docs/images/war2glory-header.jpg)
+
 Dieses Repository entwickelt einen **inoffiziellen War2Glory-Klon**. Ziel ist eine spielbare Nachbildung der Kernmechaniken des Browserspiels War2Glory, die du auf einem eigenen Server betreiben kannst. Die Neuimplementierung in JavaScript entsteht Schritt für Schritt. Sie verwendet eine eigene Oberfläche und eigene Illustrationen. Der Projektcode steht unter der MIT-Lizenz.
 
 ## Wie die War2Glory-Nachbildung entsteht
@@ -19,6 +21,22 @@ PvP zwischen Spielern, Handel und der Austausch zwischen eigenständig betrieben
 Wer den War2Glory-Klon ausprobieren oder weiterentwickeln möchte, findet die Voraussetzungen, Befehle und Docker-Optionen unter [Starten](#starten).
 
 **Weiterentwicklung mit Codex:** Der Startauftrag steht in [CODEX_PROMPT.md](CODEX_PROMPT.md). Projektregeln stehen in [AGENTS.md](AGENTS.md).
+
+## Screenshots aus dem War2Glory-Klon
+
+### Stadtaufbau
+
+![Stadtansicht mit Gebäuden, Bauplätzen und Rohstoffleiste](docs/screenshots/20/nach1440Stadt.jpg)
+
+| Isometrische Weltkarte | Bündnisübersicht |
+| --- | --- |
+| [![Weltkarte mit Städten und Windrose](docs/screenshots/20/nach1440Weltkarte.jpg)](docs/screenshots/20/nach1440Weltkarte.jpg) | [![Bündnisübersicht mit Mitgliedern und internem Chat](docs/screenshots/20/nach1440Bündnis.jpg)](docs/screenshots/20/nach1440Bündnis.jpg) |
+
+| Stadtansicht auf dem Smartphone | Bündnisangebot auf dem Smartphone |
+| --- | --- |
+| [![Mobile Stadtansicht mit sichtbaren Ausbauaktionen](docs/screenshots/20/nach390Stadt.jpg)](docs/screenshots/20/nach390Stadt.jpg) | [![Mobiles Unterstützungsangebot mit Nahrungsbilanz](docs/screenshots/20/aufnahme390.jpg)](docs/screenshots/20/aufnahme390.jpg) |
+
+Weitere Ansichten und Vorher-Nachher-Vergleiche findest du in der [Design-Dokumentation](docs/DESIGN_20_VALIDATION.md).
 
 ## Kommandantur und Unterstützung
 
