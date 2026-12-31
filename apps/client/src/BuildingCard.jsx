@@ -30,6 +30,11 @@ export function BuildingCard({
       card.current?.focus();
     }
   }, [focus]);
+  useEffect(()=>{
+    if(!message.endsWith("eingeplant."))return;
+    const timer=setTimeout(()=>setMessage(""),4000);
+    return ()=>clearTimeout(timer);
+  },[message]);
   const job = state.city.constructionQueue.find((j) => j.slotId === slot.id);
   const training = state.military.trainingQueue.filter(
     (j) => (j.trainingSlotId ?? j.barracksSlotId) === slot.id,
@@ -98,7 +103,10 @@ export function BuildingCard({
             {definition.label} · Stufe {slot.level}
           </h3>
           {job ? <Construction job={job} now={state.serverTime}/> :
-            quote && <p>{quoteText({...quote,researchEffect:null})}</p>}
+            quote && <p>{quoteText({...quote,researchEffect:null})}
+              {definition.resource && quote.capacityAfter?.[definition.resource]>state.capacities[definition.resource] &&
+                <small>+{quote.capacityAfter[definition.resource]-state.capacities[definition.resource]} Lager · {resourceLabels[definition.resource]}</small>}
+            </p>}
           {slot.building === "university" && (
             <button onClick={() => onResearch(slot.buildingId)}>
               Forschen
@@ -118,13 +126,11 @@ export function BuildingCard({
             Ausbauen · Stufe {quote?.level ?? slot.level}
           </button>}
           {!job && reason(quote) && <p className="notice">{reason(quote)}</p>}
-          {!!training.length && (
-            <p>
-              {training.length}/{state.militaryRules.trainingQueueLength}{" "}
-              Ausbildungsaufträge · {training[0].amount}{" "}
-              {state.units[training[0].unit].label}
-            </p>
-          )}
+          {!!training.length && <ol className="training-times">
+            {training.map(j=><li key={j.id}>{j.amount} {state.units[j.unit].label}
+              <time>{j.pausedForSupply?"Pausiert · Nahrung fehlt":new Date(j.finishesAt).toLocaleTimeString("de-DE")}</time>
+            </li>)}
+          </ol>}
           {(job || training.length > 0) && (
             <button
               onClick={() =>
@@ -160,11 +166,10 @@ export function BuildingCard({
         <>
           <div className="survey" aria-hidden="true">＋</div>
           <h3>
-            Freier {slot.area === "military" ? "Militärbauplatz" : "Bauplatz"}
+            {job?state.buildings[job.building].label:<>Freier {slot.area === "military" ? "Militärbauplatz" : "Bauplatz"}</>}
           </h3>
-          <button disabled={Boolean(job)} onClick={() => setCatalog(true)}>
-            Bauen
-          </button>
+          {job ? <Construction job={job} now={state.serverTime}/> :
+            <button onClick={() => setCatalog(true)}>Bauen</button>}
         </>
       )}
       {message && <p role="status">{message}</p>}

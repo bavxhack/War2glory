@@ -308,6 +308,11 @@ export function App({ transport }) {
   );
 }
 function GameScreen({ transport, snapshot }) {
+  useEffect(()=>{
+    if(!snapshot.message || snapshot.status!=="connected" || snapshot.reconciling)return;
+    const timer=setTimeout(()=>transport.clearMessage(),4500);
+    return ()=>clearTimeout(timer);
+  },[snapshot.message,snapshot.status,snapshot.reconciling,transport]);
   const [cityTab, setCityTab] = useState("scene"),
     [source, setSource] = useState(""),
     [logisticsDraft, setLogisticsDraft] = useState(null),
@@ -549,7 +554,7 @@ function GameScreen({ transport, snapshot }) {
                     (state.supply.nextLossAt - state.serverTime) / 60000,
                   ),
                 )}{" "}
-                Minuten.
+                Minuten. Bauernhof ausbauen oder Nahrung liefern lassen.
               </p>
             )}
             {warn.some((c) => c.id !== state.cityId) && (

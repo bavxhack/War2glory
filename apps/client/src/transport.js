@@ -128,6 +128,7 @@ export class GameTransport {
   previewBuilding(slotId) {const id=createRequestId();this.#demolitionRequestId=id;return this.send('building.preview',{slotId},id);}
   clearDemolition() { this.#demolitionRequestId=createRequestId();this.#set({ demolition: null }); }
   setMapDetails(details) { this.#detailsRequestId=createRequestId();this.#set({ mapDetails: details }); }
+  clearMessage() { this.#set({message:''}); }
   setMessage(message) { this.#set({ message, error: '' }); }
   hasPending() { return this.#pending.size > 0; }
 }

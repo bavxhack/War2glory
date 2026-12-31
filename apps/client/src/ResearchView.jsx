@@ -95,15 +95,13 @@ export function ResearchView({
           {active.targetLevel} ·{" "}
           {state.cities.find((c) => c.id === active.cityId)?.name} ·{" "}
           {formatDuration(Math.max(0, active.finishesAt - state.serverTime))}{" "}
-          verbleibend. Abschluss durch den Server.
+          verbleibend.
         </p>
       )}
       <section className="card">
         <h3>Forschungsleitung</h3>
         <p>
-          {state.researcher.generalName ?? "Keine Forschungsleitung"} · Führung{" "}
-          {state.researcher.leadership} · Geschwindigkeit +
-          {state.researcher.bonusPercent} %
+          {state.researcher.generalName ?? "Keine Forschungsleitung"}{state.researcher.bonusPercent>0 && <> · Führung {state.researcher.leadership} · Geschwindigkeit +{state.researcher.bonusPercent} %</>}
         </p>
         <label>
           General

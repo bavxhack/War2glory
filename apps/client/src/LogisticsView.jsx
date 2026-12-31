@@ -129,7 +129,8 @@ export function LogisticsView({
           void perform();
         }}
       >
-        <h3>1. Quelle und Ziel</h3>
+        <h3>1. Quelle → Ziel</h3>
+        <div className="logistics-route">
         <label>
           Ausgangsstadt
           <select
@@ -165,6 +166,7 @@ export function LogisticsView({
             ))}
           </select>
         </label>
+        </div>
         <p>
           {mode === "delivery"
             ? `LKWs kehren nach der Lieferung nach ${state.city.name} zurück. General optional.`

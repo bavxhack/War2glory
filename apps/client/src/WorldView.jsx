@@ -57,17 +57,17 @@ export function WorldView({
             state={state}
             transport={transport}
           />
-          <section className="card legend">
-            <h3>Legende</h3>
-            <span>★ Eigene befestigte Stadt</span>
-            <span>◆ Spielerstadt / Handelsort</span>
-            <span>⬟ NPC-Festung</span>
-            <span>⚑ Reserviertes Feld</span>
+          <details className="card legend">
+            <summary>Legende</summary>
+            <span>Eigene Stadt</span>
+            <span>Andere Spielerstadt</span>
+            <span>NPC-Festung</span>
+            <span>Reserviertes Feld</span>
             <small>
               Windrose: kurz klicken oder gedrückt halten. Maßstab und Auswahl
               bleiben erhalten.
             </small>
-          </section>
+          </details>
         </div>
       )}
       <ScoutingDialog
